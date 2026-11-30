@@ -37,7 +37,7 @@
         <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-primary); margin-right: 6px;"><path d="M6 5v14M18 5v14M3 8v8M21 8v8M6 12h12"/></svg>
         <span class="brand-title" id="onboardingBrandTitle" style="font-weight: 700; font-size: 1.05rem;">Gym Plan</span>
       </div>
-      <button id="btnOnboardingSkip" class="btn-skip-pill" onclick="handleContinueOfflineClick()" aria-label="Skip to Dashboard">
+      <button id="btnOnboardingSkip" class="btn-skip-pill" onclick="directOpenDashboardOffline()" aria-label="Skip to Dashboard">
         <span>Skip</span>
         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
           <polyline points="9 18 15 12 9 6" />
@@ -50,50 +50,56 @@
          ============================================== -->
     <div id="onboardingStep1" class="onboarding-step-content active">
       
-      <!-- Hero Artwork Frame -->
-      <div class="onboarding-hero-wrapper" style="max-width: 350px; margin: 4px auto 14px;">
+      <!-- Hero Artwork Frame (Cinematic Half-Screen ~42-45% Viewport) -->
+      <div class="onboarding-hero-wrapper">
         <div class="onboarding-hero-aura"></div>
-        <div class="onboarding-hero" style="height: 195px; border-radius: 24px;">
-          <img src="./images/hero-goku.jpg" alt="Gym Plan" class="onboarding-hero-img" style="object-position: center 30%;" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='file:///android_asset/www/images/hero-goku.jpg';}">
-          <div class="onboarding-hero-overlay" style="height: 48px;"></div>
+        <div class="onboarding-hero">
+          <img src="./images/hero-goku.jpg" alt="Gym Plan" class="onboarding-hero-img" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='file:///android_asset/www/images/hero-goku.jpg';}">
+          <div class="onboarding-hero-overlay"></div>
         </div>
       </div>
 
-      <div style="max-width: 350px; margin: 0 auto; width: 100%; text-align: center;">
-        <h1 id="onboardingHeroTitle" style="font-size: 1.45rem; font-weight: 700; line-height: 1.25; color: var(--text-primary); letter-spacing: -0.02em; margin-bottom: 6px;">
-          Your Fitness Journey Starts Here
-        </h1>
-        <p id="onboardingHeroSubtitle" style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; margin-bottom: 18px; font-weight: 400;">
-          Create your gym plan, track workouts, and achieve your fitness goals — online or offline.
-        </p>
-
-        <!-- Continue with Google Button -->
-        <button type="button" class="btn-google-sign-in" onclick="showGoogleAccountChooser()">
-          <svg viewBox="0 0 24 24" width="20" height="20">
-            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.15z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.27v3.15C3.25 21.31 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.27C.46 8.2 0 10.04 0 12s.46 3.8 1.27 5.42l4.01-3.15z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.27 6.58l4.01 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
-          </svg>
-          <span>Continue with Google</span>
-        </button>
-
-        <!-- Divider -->
-        <div style="display: flex; align-items: center; justify-content: center; margin: 12px 0; gap: 12px;">
-          <div style="flex: 1; height: 1px; background: #e2e8f0;"></div>
-          <span style="font-size: 0.76rem; color: #94a3b8; font-weight: 500;">or</span>
-          <div style="flex: 1; height: 1px; background: #e2e8f0;"></div>
+      <!-- Lower Content: Balanced to fill the entire remaining screen with zero bottom whitespace -->
+      <div class="onboarding-content-bottom">
+        <div class="onboarding-text-block">
+          <h1 id="onboardingHeroTitle" style="font-size: 1.45rem; font-weight: 700; line-height: 1.25; color: var(--text-primary); letter-spacing: -0.02em; margin-bottom: 4px;">
+            Your Fitness Journey Starts Here
+          </h1>
+          <p id="onboardingHeroSubtitle" style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4; margin: 0; font-weight: 400;">
+            Create your gym plan, track workouts, and achieve your fitness goals — online or offline.
+          </p>
         </div>
 
-        <!-- Continue Offline Button -->
-        <button type="button" class="btn-continue-offline" onclick="handleContinueOfflineClick()">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-            <polyline points="7 10 12 15 17 10"/>
-            <line x1="12" y1="15" x2="12" y2="3"/>
-          </svg>
-          <span>Continue Offline (No Internet)</span>
-        </button>
+        <!-- Auth Actions Block -->
+        <div class="onboarding-actions-block">
+          <!-- Continue with Google Button -->
+          <button type="button" class="btn-google-sign-in" onclick="showGoogleAccountChooser()">
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.15z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.27v3.15C3.25 21.31 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.27C.46 8.2 0 10.04 0 12s.46 3.8 1.27 5.42l4.01-3.15z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.27 6.58l4.01 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <!-- Divider -->
+          <div style="display: flex; align-items: center; justify-content: center; margin: 8px 0; gap: 12px;">
+            <div style="flex: 1; height: 1px; background: #e2e8f0;"></div>
+            <span style="font-size: 0.74rem; color: #94a3b8; font-weight: 500;">or</span>
+            <div style="flex: 1; height: 1px; background: #e2e8f0;"></div>
+          </div>
+
+          <!-- Continue Offline Button -->
+          <button type="button" class="btn-continue-offline" onclick="handleContinueOfflineClick()">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Continue Offline (No Internet)</span>
+          </button>
+        </div>
 
         <!-- Feature Badges Strip (Custom Workout Plans | Track Progress | Works Offline) -->
         <div class="features-strip">
@@ -113,8 +119,8 @@
           </div>
         </div>
 
-        <div style="text-align: center; margin-top: 14px;">
-          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.05.9</span></span>
+        <div style="text-align: center;">
+          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span></span>
         </div>
       </div>
     </div>
@@ -124,11 +130,11 @@
          ============================================== -->
     <div id="onboardingGoogleChooser" class="onboarding-step-content" style="display: none;">
       
-      <!-- Hero Artwork Frame -->
-      <div class="onboarding-hero-wrapper" style="max-width: 350px; margin: 4px auto 14px;">
+      <!-- Compact Hero Artwork Frame for Chooser Screen -->
+      <div class="onboarding-hero-wrapper" style="max-width: 440px; margin: 2px auto 8px;">
         <div class="onboarding-hero-aura"></div>
-        <div class="onboarding-hero" style="height: 185px; border-radius: 24px;">
-          <img src="./images/hero-goku.jpg" alt="Gym Plan" class="onboarding-hero-img" style="object-position: center 30%;" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='file:///android_asset/www/images/hero-goku.jpg';}">
+        <div class="onboarding-hero" style="height: clamp(160px, 24vh, 220px); border-radius: 20px;">
+          <img src="./images/hero-goku.jpg" alt="Gym Plan" class="onboarding-hero-img" style="object-position: center 25%;" onerror="if(!this.dataset.retried){this.dataset.retried='1';this.src='file:///android_asset/www/images/hero-goku.jpg';}">
           <div class="onboarding-hero-overlay" style="height: 48px;"></div>
         </div>
       </div>
@@ -189,7 +195,7 @@
         </div>
 
         <div style="text-align: center; margin-top: 14px;">
-          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.05.9</span></span>
+          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span></span>
         </div>
       </div>
     </div>
@@ -315,7 +321,7 @@
       </div>
 
       <div style="text-align: center; margin-top: 14px;">
-        <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.05.9</span></span>
+        <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span></span>
       </div>
 
     </div>
@@ -340,7 +346,7 @@
       <!-- Center Greeting (Typography Only - Zero Emojis) -->
       <div class="header-greeting-wrap" onclick="switchView('home')">
         <span id="headerGreetingName" class="header-greeting">Hi, Athlete</span>
-        <span id="headerSubgreeting" class="header-subgreeting">Ready to train • <span class="app-version-badge">v0.05.9</span></span>
+        <span id="headerSubgreeting" class="header-subgreeting">Ready to train • <span class="app-version-badge">v0.06.0</span></span>
       </div>
 
       <!-- Minimalist Vector Bell Button -->
@@ -551,7 +557,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.05.9</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span>
       </div>
 
     </div>
@@ -609,7 +615,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.05.9</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span>
       </div>
 
     </div>
@@ -672,7 +678,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.05.9</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span>
       </div>
 
     </div>
@@ -752,7 +758,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.05.9</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span>
       </div>
 
     </div>
@@ -927,7 +933,7 @@
 
       <div class="drawer-footer" onclick="closeSideDrawer(); openCodeByTushuModal();" style="cursor: pointer;" title="CodeByTushu Studio">
         <span>Gym Plan</span>
-        <span>Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.05.9</span></span>
+        <span>Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span></span>
       </div>
     </nav>
   </div>
@@ -1961,7 +1967,7 @@
       </div>
 
       <div class="modal-footer" style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 0.7rem; color: var(--text-tertiary);">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.05.9</span></span>
+        <span style="font-size: 0.7rem; color: var(--text-tertiary);">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span></span>
         <button class="btn btn-outline" onclick="closeModal('proModal')">Close</button>
       </div>
     </div>
@@ -2074,18 +2080,28 @@
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font-size: 0.74rem; color: #475569; margin-bottom: 18px; text-align: left;">
         💡 <strong>Recommended:</strong> Google se sign in karein taaki aapka 10+ din ka gym record hamesha safe rahe.
       </div>
-      <div style="display: flex; flex-direction: column; gap: 8px;">
-        <button type="button" class="btn-google-sign-in" onclick="closeModal('offlineWarningModal'); showGoogleAccountChooser();" style="border-color: #0f172a; background: #0f172a; color: #ffffff;">
+      <div style="display: flex; flex-direction: column; gap: 9px;">
+        <!-- Option 1: Open Dashboard Directly (Offline) -->
+        <button type="button" class="btn btn-primary" onclick="directOpenDashboardOffline()" style="width: 100%; padding: 13px; font-weight: 700; border-radius: 14px; background: #0f172a; color: #ffffff; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.92rem; border: none; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18); cursor: pointer;">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Open Dashboard Directly (Offline)</span>
+        </button>
+
+        <!-- Option 2: Customize 4-Step Workout Plan First -->
+        <button type="button" class="btn btn-secondary" onclick="confirmProceedOffline()" style="width: 100%; padding: 11px; font-weight: 600; border-radius: 14px; background: #f8fafc; border: 1.5px solid #cbd5e1; color: #334155; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.86rem; cursor: pointer;">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Customize 4-Step Workout Plan First</span>
+        </button>
+
+        <!-- Option 3: Sign In with Google -->
+        <button type="button" class="btn-google-sign-in" onclick="closeModal('offlineWarningModal'); showGoogleAccountChooser();" style="border-radius: 14px; font-size: 0.86rem; padding: 10px; cursor: pointer;">
           <svg viewBox="0 0 24 24" width="18" height="18">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.15z"/>
             <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.27v3.15C3.25 21.31 7.31 24 12 24z"/>
             <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.27C.46 8.2 0 10.04 0 12s.46 3.8 1.27 5.42l4.01-3.15z"/>
             <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.27 6.58l4.01 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
           </svg>
-          <span style="color: #ffffff;">Sign In with Google (Recommended)</span>
-        </button>
-        <button type="button" class="btn btn-secondary" onclick="confirmProceedOffline()" style="width: 100%; padding: 11px; font-weight: 600; border-radius: 20px; background: #f1f5f9; color: #475569;">
-          Continue Offline (I Understand)
+          <span>Sign In with Google (Cloud Backup)</span>
         </button>
       </div>
     </div>

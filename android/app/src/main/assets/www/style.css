@@ -1841,13 +1841,14 @@ body {
   left: 0;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   background: var(--ios-bg-mesh);
   z-index: 500;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
-  gap: 4px;
-  padding: 12px 20px 24px;
+  gap: 0;
+  padding: 8px 16px 14px;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   transition: opacity 0.3s ease;
@@ -1933,15 +1934,16 @@ body {
   transform: translateX(1.5px);
 }
 
-/* Cinematic Phone-Mode Athlete Animation Hero */
+/* Cinematic Phone-Mode Athlete Animation Hero (Takes ~42-45% of viewport for cinematic half-screen presentation) */
 .onboarding-hero-wrapper {
   position: relative;
   width: 100%;
-  max-width: 350px;
-  margin: 2px auto 8px;
+  max-width: 440px;
+  margin: 2px auto 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 /* Ambient Backlight Aura (Monochrome Ultra Instinct White & Silver) */
@@ -1975,9 +1977,9 @@ body {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: 330px;
-  max-height: 42vh;
-  border-radius: 28px;
+  height: clamp(280px, 42vh, 420px);
+  max-height: 46vh;
+  border-radius: 26px;
   overflow: hidden;
   background: #0d0f12;
   border: 1px solid rgba(0, 0, 0, 0.06);
@@ -1992,7 +1994,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 38%; /* Centers athlete face, eyes, and shoulders with 100% precision in portrait phone mode */
+  object-position: center 28%; /* Centers athlete face, eyes, and shoulders in half-screen phone mode */
   filter: contrast(1.12) brightness(1.12) saturate(1.08);
   transform: scale(1.02);
   animation: heroBreathe 6s ease-in-out infinite;
@@ -2179,6 +2181,37 @@ body {
 
 .onboarding-step-content {
   animation: fadeInStep 0.28s ease;
+}
+
+#onboardingStep1 {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.onboarding-content-bottom {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  text-align: center;
+  padding: 8px 4px 6px;
+  box-sizing: border-box;
+}
+
+.onboarding-text-block {
+  margin: 2px 0 6px;
+}
+
+.onboarding-actions-block {
+  width: 100%;
 }
 
 @keyframes fadeInStep {
@@ -6218,7 +6251,7 @@ body {
 }
 
 /* ============================================================
-   GOOGLE SIGN-IN & MODERN ONBOARDING THEME (v0.05.9)
+   GOOGLE SIGN-IN & MODERN ONBOARDING THEME (v0.06.0)
    ============================================================ */
 .btn-google-sign-in {
   display: flex;

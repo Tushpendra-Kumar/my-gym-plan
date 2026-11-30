@@ -1302,6 +1302,33 @@ function confirmProceedOffline() {
   }
 }
 
+function directOpenDashboardOffline() {
+  closeModal('offlineWarningModal');
+  localStorage.removeItem(STORAGE_LOGGED_OUT);
+  localStorage.setItem(STORAGE_ONBOARDED, 'true');
+  localStorage.setItem(STORAGE_PLAN_CONFIGURED, 'true');
+
+  if (!getUserName() || getUserName() === 'Athlete') {
+    saveUserName('Athlete');
+  }
+
+  const screen = document.getElementById('viewOnboarding');
+  if (screen) {
+    screen.classList.add('hidden');
+    screen.style.display = 'none';
+  }
+
+  resetOnboardingView();
+  updateUserGreeting();
+  renderHomeStats();
+  renderRoadmapHero();
+  switchView('home');
+
+  if (typeof showAppToast === 'function') {
+    showAppToast('⚡ Welcome! Dashboard opened in Offline Mode.');
+  }
+}
+
 function openTermsPrivacyModal(tab) {
   openModal('termsPrivacyModal');
   switchTermsTab(tab || 'terms');
