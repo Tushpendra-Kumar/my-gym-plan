@@ -1102,7 +1102,7 @@ function resetOnboardingView() {
   const step2 = document.getElementById('onboardingStep2');
   const btnBack = document.getElementById('btnOnboardingBack');
   const btnSkip = document.getElementById('btnOnboardingSkip');
-  if (step1) step1.style.display = 'block';
+  if (step1) step1.style.display = 'flex';
   if (googleChooser) {
     googleChooser.style.display = 'none';
     googleChooser.dataset.active = 'false';
@@ -1484,14 +1484,14 @@ function prevOnboardingStep() {
       if (btnBack) btnBack.style.display = 'inline-flex';
       if (btnSkip) btnSkip.style.display = 'none';
     } else {
-      if (step1) step1.style.display = 'block';
+      if (step1) step1.style.display = 'flex';
       if (btnBack) btnBack.style.display = 'none';
       if (btnSkip) btnSkip.style.display = 'inline-flex';
     }
   } else if (googleChooser && googleChooser.style.display === 'block') {
     googleChooser.style.display = 'none';
     googleChooser.dataset.active = 'false';
-    if (step1) step1.style.display = 'block';
+    if (step1) step1.style.display = 'flex';
     if (btnBack) btnBack.style.display = 'none';
     if (btnSkip) btnSkip.style.display = 'inline-flex';
   }

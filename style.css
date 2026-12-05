@@ -1997,8 +1997,8 @@ body {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: clamp(275px, 41vh, 400px);
-  max-height: 44vh;
+  height: clamp(255px, 39vh, 380px);
+  max-height: 42vh;
   border-radius: 26px;
   overflow: hidden;
   background: #f5f7fc;
@@ -2214,7 +2214,7 @@ body {
 #onboardingStep1 {
   display: flex;
   flex-direction: column;
-  flex: 1;
+  flex: 1 0 auto;
   min-height: 0;
   width: 100%;
 }
@@ -2224,13 +2224,14 @@ body {
   flex-direction: column;
   justify-content: space-evenly;
   align-items: center;
-  flex: 1;
+  flex: 1 0 auto;
+  gap: 14px;
   min-height: 0;
   width: 100%;
   max-width: 420px;
   margin: 0 auto;
   text-align: center;
-  padding: 8px 4px 18px;
+  padding: 12px 4px 18px;
   box-sizing: border-box;
 }
 
@@ -6310,7 +6311,7 @@ body {
 }
 
 /* ============================================================
-   GOOGLE SIGN-IN & MODERN ONBOARDING THEME (v0.06.1)
+   GOOGLE SIGN-IN & MODERN ONBOARDING THEME (v0.06.2)
    ============================================================ */
 .btn-google-sign-in {
   display: flex;
