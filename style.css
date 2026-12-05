@@ -1842,17 +1842,35 @@ body {
   width: 100vw;
   height: 100vh;
   height: 100dvh;
-  background: var(--ios-bg-mesh);
+  background: linear-gradient(180deg, #f7f8fc 0%, #f3f5fc 55%, #edf0f9 100%);
   z-index: 500;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   gap: 0;
   padding: 8px 16px 14px;
+  overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   transition: opacity 0.3s ease;
   box-sizing: border-box;
+}
+
+.onboarding-bottom-waves {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 118px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.onboarding-bottom-waves svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .onboarding-screen.hidden {
@@ -1863,6 +1881,8 @@ body {
 
 /* Onboarding Header Top Bar */
 .onboarding-top-bar {
+  position: relative;
+  z-index: 2;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -1977,13 +1997,13 @@ body {
   position: relative;
   z-index: 2;
   width: 100%;
-  height: clamp(280px, 42vh, 420px);
-  max-height: 46vh;
+  height: clamp(275px, 41vh, 400px);
+  max-height: 44vh;
   border-radius: 26px;
   overflow: hidden;
-  background: #0d0f12;
-  border: 1px solid rgba(0, 0, 0, 0.06);
-  box-shadow: 0 18px 42px -10px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+  background: #f5f7fc;
+  border: none;
+  box-shadow: 0 18px 42px -10px rgba(135, 148, 178, 0.28), 0 4px 16px rgba(148, 163, 184, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1994,8 +2014,8 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 28%; /* Centers athlete face, eyes, and shoulders in half-screen phone mode */
-  filter: contrast(1.12) brightness(1.12) saturate(1.08);
+  object-position: center 24%; /* Centers athlete face, eyes, and shoulders in half-screen phone mode */
+  filter: contrast(1.13) brightness(1.14) saturate(1.1);
   transform: scale(1.02);
   animation: heroBreathe 6s ease-in-out infinite;
   transition: transform 0.4s ease;
@@ -2004,22 +2024,25 @@ body {
 @keyframes heroBreathe {
   0%, 100% {
     transform: scale(1.02);
-    filter: contrast(1.1) brightness(1.1) saturate(1.05);
+    filter: contrast(1.12) brightness(1.12) saturate(1.08);
   }
   50% {
-    transform: scale(1.06);
+    transform: scale(1.055);
     filter: contrast(1.16) brightness(1.16) saturate(1.12);
   }
 }
 
-/* Light Theme Transition Overlay (Fades bottom softly into the light background) */
+/* Soft Feathered White Frosted Edge Vignette (Blends edges seamlessly into cool lavender-white UI) */
 .onboarding-hero-overlay {
   position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 80px;
-  background: linear-gradient(to top, rgba(242, 242, 247, 0.98) 0%, rgba(242, 242, 247, 0.4) 45%, transparent 100%);
+  inset: 0;
+  border-radius: inherit;
+  background:
+    linear-gradient(to top, rgba(246, 247, 252, 0.98) 0%, rgba(246, 247, 252, 0.5) 9%, transparent 25%),
+    linear-gradient(to bottom, rgba(246, 247, 252, 0.65) 0%, transparent 8%),
+    linear-gradient(to right, rgba(246, 247, 252, 0.65) 0%, transparent 7%),
+    linear-gradient(to left, rgba(246, 247, 252, 0.65) 0%, transparent 7%);
+  box-shadow: inset 0 0 16px 5px rgba(247, 248, 252, 0.72);
   pointer-events: none;
   z-index: 3;
 }
@@ -2164,22 +2187,27 @@ body {
 .powered-by-tag {
   display: inline-block;
   font-size: 0.72rem;
-  color: var(--text-tertiary);
+  color: #475569;
   letter-spacing: 0.04em;
   text-transform: uppercase;
-  padding: 4px 14px;
-  background: rgba(0, 0, 0, 0.04);
-  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  padding: 8px 22px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.98);
   border-radius: var(--radius-full);
+  box-shadow: 0 6px 20px rgba(148, 163, 184, 0.18), 0 2px 5px rgba(15, 23, 42, 0.03);
   user-select: none;
 }
 
 .powered-by-tag strong {
-  color: var(--text-primary);
+  color: #0f172a;
   font-weight: 700;
 }
 
 .onboarding-step-content {
+  position: relative;
+  z-index: 2;
   animation: fadeInStep 0.28s ease;
 }
 
@@ -2199,19 +2227,50 @@ body {
   flex: 1;
   min-height: 0;
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
   margin: 0 auto;
   text-align: center;
-  padding: 8px 4px 6px;
+  padding: 8px 4px 18px;
   box-sizing: border-box;
 }
 
 .onboarding-text-block {
-  margin: 2px 0 6px;
+  margin: 2px 0 4px;
 }
 
 .onboarding-actions-block {
   width: 100%;
+}
+
+.onboarding-or-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 10px 0;
+  gap: 10px;
+}
+
+.onboarding-or-line-left {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(148, 163, 184, 0.3));
+}
+
+.onboarding-or-line-right {
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(148, 163, 184, 0.3), transparent);
+}
+
+.onboarding-or-pill {
+  font-size: 0.74rem;
+  color: #64748b;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  padding: 3px 14px;
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(148, 163, 184, 0.16);
 }
 
 @keyframes fadeInStep {
@@ -6251,7 +6310,7 @@ body {
 }
 
 /* ============================================================
-   GOOGLE SIGN-IN & MODERN ONBOARDING THEME (v0.06.0)
+   GOOGLE SIGN-IN & MODERN ONBOARDING THEME (v0.06.1)
    ============================================================ */
 .btn-google-sign-in {
   display: flex;
@@ -6259,23 +6318,22 @@ body {
   justify-content: center;
   gap: 10px;
   width: 100%;
-  background: #ffffff;
-  color: #1e293b;
-  border: 1.5px solid #e2e8f0;
-  border-radius: 24px;
-  padding: 13px 20px;
-  font-size: 0.94rem;
+  background: rgba(255, 255, 255, 0.96);
+  color: #0f172a;
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  border-radius: 999px;
+  padding: 15px 20px;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  box-shadow: 0 8px 24px rgba(148, 163, 184, 0.18), 0 2px 6px rgba(15, 23, 42, 0.04);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
 }
 
 .btn-google-sign-in:hover {
-  background: #f8fafc;
-  border-color: #cbd5e1;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+  box-shadow: 0 10px 26px rgba(148, 163, 184, 0.24), 0 3px 8px rgba(15, 23, 42, 0.05);
 }
 
 .btn-google-sign-in:active {
@@ -6288,21 +6346,22 @@ body {
   justify-content: center;
   gap: 8px;
   width: 100%;
-  background: #e8f7ee;
-  color: #166534;
-  border: 1px solid rgba(34, 197, 94, 0.25);
-  border-radius: 24px;
-  padding: 13px 20px;
-  font-size: 0.92rem;
+  background: linear-gradient(135deg, #ebfbee 0%, #dcf6e5 100%);
+  color: #0b5e38;
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 999px;
+  padding: 15px 20px;
+  font-size: 0.94rem;
   font-weight: 600;
   cursor: pointer;
+  box-shadow: 0 8px 24px rgba(22, 163, 74, 0.11), 0 2px 8px rgba(148, 163, 184, 0.12);
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   box-sizing: border-box;
 }
 
 .btn-continue-offline:hover {
-  background: #dcfce7;
-  border-color: rgba(34, 197, 94, 0.4);
+  background: linear-gradient(135deg, #e0f7e6 0%, #cef1da 100%);
+  box-shadow: 0 10px 26px rgba(22, 163, 74, 0.15), 0 3px 10px rgba(148, 163, 184, 0.15);
 }
 
 .btn-continue-offline:active {
@@ -6312,26 +6371,34 @@ body {
 .features-strip {
   display: flex;
   align-items: center;
-  justify-content: space-around;
-  background: #f8fafc;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 12px 10px;
-  margin-top: 16px;
+  justify-content: space-between;
+  width: 100%;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.98);
+  border-radius: 20px;
+  padding: 14px 10px;
+  margin-top: 0;
+  box-shadow: 0 10px 28px rgba(148, 163, 184, 0.16), 0 2px 6px rgba(15, 23, 42, 0.03);
   box-sizing: border-box;
 }
 
 .features-strip-item {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  flex: 1;
+  gap: 8px;
+  padding: 0 4px;
   text-align: left;
 }
 
 .features-strip-divider {
   width: 1px;
-  height: 24px;
-  background: #e2e8f0;
+  height: 26px;
+  background: rgba(203, 213, 225, 0.7);
+  flex-shrink: 0;
 }
 
 .google-account-card {

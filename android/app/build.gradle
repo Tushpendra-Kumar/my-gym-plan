@@ -10,8 +10,8 @@ android {
         applicationId "com.athletic.gymtracker"
         minSdk 24
         targetSdk 34
-        versionCode 12
-        versionName "0.06.0"
+        versionCode 13
+        versionName "0.06.1"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }

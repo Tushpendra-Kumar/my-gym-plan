@@ -62,10 +62,10 @@
       <!-- Lower Content: Balanced to fill the entire remaining screen with zero bottom whitespace -->
       <div class="onboarding-content-bottom">
         <div class="onboarding-text-block">
-          <h1 id="onboardingHeroTitle" style="font-size: 1.45rem; font-weight: 700; line-height: 1.25; color: var(--text-primary); letter-spacing: -0.02em; margin-bottom: 4px;">
+          <h1 id="onboardingHeroTitle" style="font-size: clamp(1.42rem, 5.2vw, 1.58rem); font-weight: 800; line-height: 1.2; color: #0f172a; letter-spacing: -0.025em; margin-bottom: 6px;">
             Your Fitness Journey Starts Here
           </h1>
-          <p id="onboardingHeroSubtitle" style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.4; margin: 0; font-weight: 400;">
+          <p id="onboardingHeroSubtitle" style="font-size: 0.84rem; color: #526071; line-height: 1.42; max-width: 340px; margin: 0 auto; font-weight: 400;">
             Create your gym plan, track workouts, and achieve your fitness goals — online or offline.
           </p>
         </div>
@@ -83,11 +83,11 @@
             <span>Continue with Google</span>
           </button>
 
-          <!-- Divider -->
-          <div style="display: flex; align-items: center; justify-content: center; margin: 8px 0; gap: 12px;">
-            <div style="flex: 1; height: 1px; background: #e2e8f0;"></div>
-            <span style="font-size: 0.74rem; color: #94a3b8; font-weight: 500;">or</span>
-            <div style="flex: 1; height: 1px; background: #e2e8f0;"></div>
+          <!-- Divider with Frosted "or" Pill -->
+          <div class="onboarding-or-divider">
+            <div class="onboarding-or-line-left"></div>
+            <span class="onboarding-or-pill">or</span>
+            <div class="onboarding-or-line-right"></div>
           </div>
 
           <!-- Continue Offline Button -->
@@ -104,23 +104,23 @@
         <!-- Feature Badges Strip (Custom Workout Plans | Track Progress | Works Offline) -->
         <div class="features-strip">
           <div class="features-strip-item">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #64748b; flex-shrink: 0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            <span style="font-size: 0.68rem; font-weight: 600; color: #334155; line-height: 1.2;">Custom<br>Workout Plans</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #334155; flex-shrink: 0;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+            <span style="font-size: 0.7rem; font-weight: 600; color: #1e293b; line-height: 1.25;">Custom<br>Workout Plans</span>
           </div>
           <div class="features-strip-divider"></div>
           <div class="features-strip-item">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #64748b; flex-shrink: 0;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            <span style="font-size: 0.68rem; font-weight: 600; color: #334155; line-height: 1.2;">Track<br>Progress</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #334155; flex-shrink: 0;"><rect x="16" y="10" width="4" height="10" rx="1"/><rect x="10" y="4" width="4" height="16" rx="1"/><rect x="4" y="14" width="4" height="6" rx="1"/></svg>
+            <span style="font-size: 0.7rem; font-weight: 600; color: #1e293b; line-height: 1.25;">Track<br>Progress</span>
           </div>
           <div class="features-strip-divider"></div>
           <div class="features-strip-item">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #64748b; flex-shrink: 0;"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
-            <span style="font-size: 0.68rem; font-weight: 600; color: #334155; line-height: 1.2;">Works<br>Offline</span>
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: #334155; flex-shrink: 0;"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            <span style="font-size: 0.7rem; font-weight: 600; color: #1e293b; line-height: 1.25;">Works<br>Offline</span>
           </div>
         </div>
 
         <div style="text-align: center;">
-          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span></span>
+          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.1</span></span>
         </div>
       </div>
     </div>
@@ -195,7 +195,7 @@
         </div>
 
         <div style="text-align: center; margin-top: 14px;">
-          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span></span>
+          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.1</span></span>
         </div>
       </div>
     </div>
@@ -321,9 +321,30 @@
       </div>
 
       <div style="text-align: center; margin-top: 14px;">
-        <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span></span>
+        <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.1</span></span>
       </div>
 
+    </div>
+
+    <!-- Flowing Frosted Silk Wave Accent at Bottom of Screen -->
+    <div class="onboarding-bottom-waves" aria-hidden="true">
+      <svg viewBox="0 0 430 120" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="silkGrad1" x1="0" y1="0" x2="430" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#dfe5f8" stop-opacity="0.72"/>
+            <stop offset="50%" stop-color="#ffffff" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#d5ddf5" stop-opacity="0.65"/>
+          </linearGradient>
+          <linearGradient id="silkGrad2" x1="430" y1="0" x2="0" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#cfd8f4" stop-opacity="0.58"/>
+            <stop offset="55%" stop-color="#f7f9ff" stop-opacity="0.88"/>
+            <stop offset="100%" stop-color="#e3e8fa" stop-opacity="0.55"/>
+          </linearGradient>
+        </defs>
+        <path d="M-20 42 C 95 -10, 195 105, 315 58 C 375 35, 420 12, 455 8 L 455 125 L -20 125 Z" fill="url(#silkGrad2)"/>
+        <path d="M-20 26 C 75 78, 175 18, 285 68 C 350 96, 405 64, 455 32 L 455 125 L -20 125 Z" fill="url(#silkGrad1)"/>
+        <path d="M-20 68 C 90 112, 215 48, 330 88 C 385 106, 425 84, 455 62 L 455 125 L -20 125 Z" fill="rgba(255,255,255,0.78)"/>
+      </svg>
     </div>
 
   </div>
@@ -346,7 +367,7 @@
       <!-- Center Greeting (Typography Only - Zero Emojis) -->
       <div class="header-greeting-wrap" onclick="switchView('home')">
         <span id="headerGreetingName" class="header-greeting">Hi, Athlete</span>
-        <span id="headerSubgreeting" class="header-subgreeting">Ready to train • <span class="app-version-badge">v0.06.0</span></span>
+        <span id="headerSubgreeting" class="header-subgreeting">Ready to train • <span class="app-version-badge">v0.06.1</span></span>
       </div>
 
       <!-- Minimalist Vector Bell Button -->
@@ -557,7 +578,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.1</span>
       </div>
 
     </div>
@@ -615,7 +636,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.1</span>
       </div>
 
     </div>
@@ -678,7 +699,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.1</span>
       </div>
 
     </div>
@@ -758,7 +779,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.1</span>
       </div>
 
     </div>
@@ -933,7 +954,7 @@
 
       <div class="drawer-footer" onclick="closeSideDrawer(); openCodeByTushuModal();" style="cursor: pointer;" title="CodeByTushu Studio">
         <span>Gym Plan</span>
-        <span>Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span></span>
+        <span>Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.1</span></span>
       </div>
     </nav>
   </div>
@@ -1967,7 +1988,7 @@
       </div>
 
       <div class="modal-footer" style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 0.7rem; color: var(--text-tertiary);">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.0</span></span>
+        <span style="font-size: 0.7rem; color: var(--text-tertiary);">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.06.1</span></span>
         <button class="btn btn-outline" onclick="closeModal('proModal')">Close</button>
       </div>
     </div>
