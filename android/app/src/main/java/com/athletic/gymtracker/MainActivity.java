@@ -1,10 +1,12 @@
 package com.athletic.gymtracker;
 
 import android.Manifest;
+import android.accounts.AccountManager;
 import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -39,7 +41,11 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
+import java.net.InetAddress;
+import java.net.ServerSocket;
+import java.net.Socket;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
@@ -53,13 +59,19 @@ public class MainActivity extends AppCompatActivity {
     private static final int REQ_CODE_NOTIF = 1001;
     private String pendingUpiTxnRef = "";
     private ActivityResultLauncher<Intent> upiPaymentLauncher;
+    private ActivityResultLauncher<Intent> googleAccountPickerLauncher;
+    private volatile ServerSocket authServerSocket;
+    private Thread authServerThread;
+    private volatile boolean googleAuthInProgress = false;
+    private volatile boolean googleAuthDelivered = false;
+    private volatile String pendingGoogleAuthJson = null;
 
     // Live OTA & GitHub Releases Configuration (Tushpendra-Kumar/my-gym-plan)
     private static final String OTA_RAW_BASE = "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/";
     private static final String OTA_MANIFEST_URL = OTA_RAW_BASE + "ota-manifest.json";
     private static final String OTA_RELEASES_URL = "https://github.com/Tushpendra-Kumar/my-gym-plan/releases/latest";
-    private static final int BUNDLED_OTA_BUILD_NUMBER = 22;
-    private static final String BUNDLED_OTA_VERSION = "0.06.2";
+    private static final int BUNDLED_OTA_BUILD_NUMBER = 23;
+    private static final String BUNDLED_OTA_VERSION = "0.07.0";
     private static final String OTA_PREFS = "tushu_ota_state";
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -97,6 +109,32 @@ public class MainActivity extends AppCompatActivity {
                         }
                     }
                     deliverUpiResultToWeb(result.getResultCode(), rawResponse);
+                }
+        );
+
+        // Register Native Google Account Picker fallback launcher
+        googleAccountPickerLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                        String accountName = result.getData().getStringExtra(AccountManager.KEY_ACCOUNT_NAME);
+                        if (accountName != null && !accountName.trim().isEmpty()) {
+                            try {
+                                String cleanEmail = accountName.trim();
+                                String namePart = cleanEmail.contains("@")
+                                        ? cleanEmail.substring(0, cleanEmail.indexOf('@'))
+                                        : cleanEmail;
+                                JSONObject payload = new JSONObject();
+                                payload.put("email", cleanEmail);
+                                payload.put("displayName", namePart);
+                                payload.put("uid", "goog_" + Integer.toHexString(cleanEmail.toLowerCase(Locale.ROOT).hashCode()));
+                                payload.put("isLocalPickerOnly", true);
+                                deliverGoogleAuthSuccess(payload.toString());
+                                return;
+                            } catch (Exception ignored) {}
+                        }
+                    }
+                    deliverGoogleAuthCancelled();
                 }
         );
 
@@ -253,6 +291,24 @@ public class MainActivity extends AppCompatActivity {
             String js = "if (window.handleNotificationDeepLink) { window.handleNotificationDeepLink('" + reminderType + "'); }";
             webView.post(() -> webView.evaluateJavascript(js, null));
         }
+
+        Uri data = intent.getData();
+        if (data != null && "gymplan".equalsIgnoreCase(data.getScheme()) && "auth".equalsIgnoreCase(data.getHost())) {
+            String status = data.getQueryParameter("status");
+            googleAuthInProgress = false;
+            if ("fallback_picker".equals(status)) {
+                stopAuthServer();
+                launchDeviceGoogleAccountPicker();
+            } else if ("ok".equals(status)) {
+                if (pendingGoogleAuthJson != null && !googleAuthDelivered) {
+                    deliverGoogleAuthSuccess(pendingGoogleAuthJson);
+                }
+                stopAuthServer();
+            } else {
+                stopAuthServer();
+                deliverGoogleAuthCancelled();
+            }
+        }
     }
 
     private void checkNotificationPermission() {
@@ -274,6 +330,20 @@ public class MainActivity extends AppCompatActivity {
         if (webView != null) {
             webView.onResume();
         }
+        if (googleAuthInProgress && !googleAuthDelivered) {
+            webView.postDelayed(() -> {
+                if (googleAuthInProgress && !googleAuthDelivered) {
+                    if (pendingGoogleAuthJson != null) {
+                        googleAuthInProgress = false;
+                        deliverGoogleAuthSuccess(pendingGoogleAuthJson);
+                    } else {
+                        googleAuthInProgress = false;
+                        deliverGoogleAuthCancelled();
+                    }
+                    stopAuthServer();
+                }
+            }, 900);
+        }
     }
 
     @Override
@@ -282,6 +352,12 @@ public class MainActivity extends AppCompatActivity {
         if (webView != null) {
             webView.onPause();
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopAuthServer();
+        super.onDestroy();
     }
 
     // ----------------------------------------------------
@@ -297,6 +373,25 @@ public class MainActivity extends AppCompatActivity {
         @JavascriptInterface
         public boolean isNativeAndroid() {
             return true;
+        }
+
+        @JavascriptInterface
+        public boolean isInternetConnected() {
+            return isNetworkAvailable();
+        }
+
+        @JavascriptInterface
+        public void startGoogleSignIn() {
+            if (!isNetworkAvailable()) {
+                deliverGoogleAuthError("Internet is OFF. Please turn on Mobile Data or Wi-Fi to sign in with Google.");
+                return;
+            }
+            launchLoopbackGoogleAuth();
+        }
+
+        @JavascriptInterface
+        public void openDeviceGoogleAccountPicker() {
+            runOnUiThread(() -> launchDeviceGoogleAccountPicker());
         }
 
         @JavascriptInterface
@@ -860,6 +955,281 @@ public class MainActivity extends AppCompatActivity {
         if (webView == null) return;
         String safeMsg = JSONObject.quote(message != null ? message : "Update failed.");
         String js = "if (window.onOtaError) { window.onOtaError(" + safeMsg + "); }";
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    // =========================================================================
+    // GOOGLE AUTHENTICATION BRIDGE (System Browser OAuth + Native Account Picker)
+    // =========================================================================
+    private void launchLoopbackGoogleAuth() {
+        stopAuthServer();
+        googleAuthInProgress = true;
+        googleAuthDelivered = false;
+        pendingGoogleAuthJson = null;
+
+        authServerThread = new Thread(() -> {
+            try {
+                ServerSocket server = new ServerSocket(0, 10, InetAddress.getByName("127.0.0.1"));
+                authServerSocket = server;
+                final int port = server.getLocalPort();
+
+                runOnUiThread(() -> {
+                    try {
+                        Uri authUri = Uri.parse("http://localhost:" + port + "/google-auth");
+                        Intent chromeIntent = new Intent(Intent.ACTION_VIEW, authUri);
+                        chromeIntent.setPackage("com.android.chrome");
+                        chromeIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        try {
+                            startActivity(chromeIntent);
+                        } catch (ActivityNotFoundException ex) {
+                            Intent fallbackIntent = new Intent(Intent.ACTION_VIEW, authUri);
+                            fallbackIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(fallbackIntent);
+                        }
+                    } catch (Exception e) {
+                        googleAuthInProgress = false;
+                        stopAuthServer();
+                        launchDeviceGoogleAccountPicker();
+                    }
+                });
+
+                while (authServerSocket == server && !server.isClosed()) {
+                    try {
+                        Socket client = server.accept();
+                        new Thread(() -> handleAuthSocket(client)).start();
+                    } catch (Exception acceptEx) {
+                        break;
+                    }
+                }
+            } catch (Exception e) {
+                googleAuthInProgress = false;
+                runOnUiThread(this::launchDeviceGoogleAccountPicker);
+            }
+        });
+        authServerThread.start();
+    }
+
+    private void handleAuthSocket(Socket client) {
+        try (Socket sock = client) {
+            sock.setSoTimeout(8000);
+            InputStream in = sock.getInputStream();
+            OutputStream out = sock.getOutputStream();
+
+            StringBuilder headerBuf = new StringBuilder();
+            int prev = -1, curr;
+            int crlfCount = 0;
+            while ((curr = in.read()) != -1) {
+                headerBuf.append((char) curr);
+                if (curr == '\n') {
+                    if (prev == '\r') {
+                        crlfCount++;
+                        if (crlfCount == 2) break;
+                    }
+                } else if (curr != '\r') {
+                    crlfCount = 0;
+                }
+                prev = curr;
+                if (headerBuf.length() > 16384) break;
+            }
+
+            String headersRaw = headerBuf.toString();
+            String[] lines = headersRaw.split("\r\n");
+            if (lines.length == 0) return;
+
+            String requestLine = lines[0];
+            String[] parts = requestLine.split(" ");
+            String method = parts.length > 0 ? parts[0].toUpperCase(Locale.ROOT) : "GET";
+            String path = parts.length > 1 ? parts[1] : "/";
+            int qIdx = path.indexOf('?');
+            if (qIdx >= 0) path = path.substring(0, qIdx);
+
+            int contentLength = 0;
+            for (String line : lines) {
+                if (line.toLowerCase(Locale.ROOT).startsWith("content-length:")) {
+                    try {
+                        contentLength = Integer.parseInt(line.substring(15).trim());
+                    } catch (Exception ignored) {}
+                }
+            }
+
+            String body = "";
+            if (contentLength > 0 && contentLength < 65536) {
+                byte[] bodyBytes = new byte[contentLength];
+                int readTotal = 0;
+                while (readTotal < contentLength) {
+                    int n = in.read(bodyBytes, readTotal, contentLength - readTotal);
+                    if (n < 0) break;
+                    readTotal += n;
+                }
+                body = new String(bodyBytes, 0, readTotal, StandardCharsets.UTF_8);
+            }
+
+            if ("OPTIONS".equals(method)) {
+                byte[] resp = ("HTTP/1.1 204 No Content\r\n"
+                        + "Access-Control-Allow-Origin: *\r\n"
+                        + "Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"
+                        + "Access-Control-Allow-Headers: Content-Type\r\n"
+                        + "Connection: close\r\n\r\n").getBytes(StandardCharsets.UTF_8);
+                out.write(resp);
+                out.flush();
+                return;
+            }
+
+            if ("POST".equals(method) && "/callback".equals(path)) {
+                pendingGoogleAuthJson = body;
+                googleAuthInProgress = false;
+                byte[] okBytes = "{\"ok\":true}".getBytes(StandardCharsets.UTF_8);
+                String hdr = "HTTP/1.1 200 OK\r\n"
+                        + "Content-Type: application/json; charset=utf-8\r\n"
+                        + "Access-Control-Allow-Origin: *\r\n"
+                        + "Cache-Control: no-store\r\n"
+                        + "Content-Length: " + okBytes.length + "\r\n"
+                        + "Connection: close\r\n\r\n";
+                out.write(hdr.getBytes(StandardCharsets.UTF_8));
+                out.write(okBytes);
+                out.flush();
+
+                if (!googleAuthDelivered && body != null && !body.trim().isEmpty()) {
+                    deliverGoogleAuthSuccess(body);
+                }
+                return;
+            }
+
+            if ("/google-auth".equals(path) || "/".equals(path)) {
+                byte[] htmlBytes = buildGoogleAuthHtml().getBytes(StandardCharsets.UTF_8);
+                String hdr = "HTTP/1.1 200 OK\r\n"
+                        + "Content-Type: text/html; charset=utf-8\r\n"
+                        + "Cache-Control: no-store, no-cache\r\n"
+                        + "Content-Length: " + htmlBytes.length + "\r\n"
+                        + "Connection: close\r\n\r\n";
+                out.write(hdr.getBytes(StandardCharsets.UTF_8));
+                out.write(htmlBytes);
+                out.flush();
+                return;
+            }
+
+            byte[] notFound = "Not Found".getBytes(StandardCharsets.UTF_8);
+            String hdr = "HTTP/1.1 404 Not Found\r\nContent-Length: " + notFound.length + "\r\nConnection: close\r\n\r\n";
+            out.write(hdr.getBytes(StandardCharsets.UTF_8));
+            out.write(notFound);
+            out.flush();
+        } catch (Exception ignored) {}
+    }
+
+    private String buildGoogleAuthHtml() {
+        return "<!DOCTYPE html><html><head><meta charset='utf-8'>"
+                + "<meta name='viewport' content='width=device-width,initial-scale=1,maximum-scale=1'>"
+                + "<title>Sign in with Google — Gym Plan</title>"
+                + "<style>"
+                + "*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;}"
+                + "body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;"
+                + "background:linear-gradient(180deg,#f7f8fc 0%,#eef1fa 100%);color:#0f172a;}"
+                + ".card{width:100%;max-width:390px;background:#fff;border-radius:26px;padding:28px 22px;text-align:center;"
+                + "box-shadow:0 18px 42px rgba(135,148,178,.24),0 2px 8px rgba(15,23,42,.05);}"
+                + ".title{font-size:1.35rem;font-weight:800;margin:12px 0 6px;letter-spacing:-.02em;}"
+                + ".sub{font-size:.86rem;color:#526071;line-height:1.45;margin:0 0 22px;}"
+                + ".btn{width:100%;padding:15px 18px;border-radius:999px;border:1px solid #e2e8f0;background:#fff;"
+                + "color:#0f172a;font-size:.96rem;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;"
+                + "cursor:pointer;box-shadow:0 6px 20px rgba(148,163,184,.2);}"
+                + ".btn:disabled{opacity:.6;cursor:wait;}"
+                + ".btn-dark{background:#0f172a;color:#fff;border-color:#0f172a;margin-top:10px;text-decoration:none;}"
+                + ".btn-sec{background:#f1f5f9;color:#334155;border-color:#e2e8f0;margin-top:10px;font-size:.85rem;padding:12px;text-decoration:none;}"
+                + ".msg{margin-top:14px;font-size:.82rem;color:#475569;min-height:20px;}"
+                + ".err{color:#b91c1c;background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px;margin-top:14px;font-size:.8rem;display:none;}"
+                + "</style>"
+                + "<script src='https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js'></script>"
+                + "<script src='https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js'></script>"
+                + "</head><body>"
+                + "<div class='card'>"
+                + "<svg viewBox='0 0 24 24' width='38' height='38'>"
+                + "<path fill='#4285F4' d='M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.15z'/>"
+                + "<path fill='#34A853' d='M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.27v3.15C3.25 21.31 7.31 24 12 24z'/>"
+                + "<path fill='#FBBC05' d='M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.27C.46 8.2 0 10.04 0 12s.46 3.8 1.27 5.42l4.01-3.15z'/>"
+                + "<path fill='#EA4335' d='M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.27 6.58l4.01 3.15c.95-2.83 3.6-4.98 6.72-4.98z'/>"
+                + "</svg>"
+                + "<h1 class='title'>Gym Plan Google Sign-In</h1>"
+                + "<p class='sub'>Tap below to choose your Google account and securely sync your workouts.</p>"
+                + "<button id='goBtn' class='btn' onclick='startAuth()'>"
+                + "<span>Continue with Google</span></button>"
+                + "<div id='statusMsg' class='msg'></div>"
+                + "<div id='errBox' class='err'></div>"
+                + "<a id='returnBtn' href='gymplan://auth?status=ok' class='btn btn-dark' style='display:none;'>Return to Gym Plan</a>"
+                + "<a href='gymplan://auth?status=fallback_picker' class='btn btn-sec'>Or Pick Google Account from Phone</a>"
+                + "</div>"
+                + "<script>"
+                + "firebase.initializeApp({"
+                + "apiKey:'AIzaSyCFcS72VEpqeH6rEkaKTLPLy15wXNTPukU',"
+                + "authDomain:'codebytushu-gym.firebaseapp.com',"
+                + "projectId:'codebytushu-gym'"
+                + "});"
+                + "async function finishUser(u){"
+                + "  document.getElementById('statusMsg').textContent='Connecting '+u.email+' to Gym Plan...';"
+                + "  var idToken = await u.getIdToken(true);"
+                + "  await fetch('/callback',{method:'POST',headers:{'Content-Type':'application/json'},"
+                + "    body:JSON.stringify({uid:u.uid,email:u.email,displayName:u.displayName||u.email.split('@')[0],"
+                + "      photoUrl:u.photoURL||'',idToken:idToken,refreshToken:u.refreshToken||''})});"
+                + "  document.getElementById('returnBtn').style.display='flex';"
+                + "  window.location.href='gymplan://auth?status=ok';"
+                + "}"
+                + "firebase.auth().getRedirectResult().then(function(r){if(r&&r.user){finishUser(r.user);}}).catch(function(){});"
+                + "async function startAuth(){"
+                + "  var btn=document.getElementById('goBtn'); var err=document.getElementById('errBox'); err.style.display='none';"
+                + "  btn.disabled=true; document.getElementById('statusMsg').textContent='Opening Google Account selector...';"
+                + "  try{"
+                + "    var p=new firebase.auth.GoogleAuthProvider();"
+                + "    p.setCustomParameters({prompt:'select_account'});"
+                + "    var res=await firebase.auth().signInWithPopup(p);"
+                + "    if(res&&res.user){await finishUser(res.user);}"
+                + "  }catch(e){"
+                + "    btn.disabled=false; document.getElementById('statusMsg').textContent='';"
+                + "    err.style.display='block'; err.textContent=(e&&e.message)?e.message:'Popup blocked. Try phone picker below.';"
+                + "  }"
+                + "}"
+                + "</script></body></html>";
+    }
+
+    private void stopAuthServer() {
+        ServerSocket s = authServerSocket;
+        authServerSocket = null;
+        if (s != null) {
+            try { s.close(); } catch (Exception ignored) {}
+        }
+    }
+
+    private void launchDeviceGoogleAccountPicker() {
+        try {
+            Intent pickerIntent = AccountManager.newChooseAccountIntent(
+                    null,
+                    null,
+                    new String[]{"com.google"},
+                    null,
+                    null,
+                    null,
+                    null
+            );
+            googleAccountPickerLauncher.launch(pickerIntent);
+        } catch (Exception e) {
+            deliverGoogleAuthError("No Google account picker available on this device.");
+        }
+    }
+
+    private void deliverGoogleAuthSuccess(String jsonStr) {
+        if (webView == null || googleAuthDelivered) return;
+        googleAuthDelivered = true;
+        String js = "if (window.onNativeGoogleAuthSuccess) { window.onNativeGoogleAuthSuccess(" + jsonStr + "); }";
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private void deliverGoogleAuthError(String msg) {
+        if (webView == null) return;
+        String safe = JSONObject.quote(msg != null ? msg : "Google Sign-In failed.");
+        String js = "if (window.onNativeGoogleAuthError) { window.onNativeGoogleAuthError(" + safe + "); }";
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private void deliverGoogleAuthCancelled() {
+        if (webView == null) return;
+        String js = "if (window.onNativeGoogleAuthCancelled) { window.onNativeGoogleAuthCancelled(); }";
         webView.post(() -> webView.evaluateJavascript(js, null));
     }
 }

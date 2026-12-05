@@ -990,6 +990,9 @@ async function handleUserLogout() {
   });
   if (!ok) return;
 
+  if (window.CloudSync && typeof window.CloudSync.signOut === 'function') {
+    window.CloudSync.signOut(true);
+  }
   localStorage.setItem(STORAGE_LOGGED_OUT, 'true');
   closeSideDrawer();
   
@@ -1112,6 +1115,104 @@ function resetOnboardingView() {
   if (btnSkip) btnSkip.style.display = 'inline-flex';
 }
 
+function setGoogleButtonBusy(isBusy) {
+  const btn = document.getElementById('btnGoogleSignInMain');
+  if (!btn) return;
+  const span = btn.querySelector('span');
+  if (isBusy) {
+    btn.disabled = true;
+    if (span) span.textContent = 'Opening Google Sign-In...';
+  } else {
+    btn.disabled = false;
+    if (span) span.textContent = 'Continue with Google';
+  }
+}
+
+async function startRealGoogleSignIn() {
+  closeModal('offlineWarningModal');
+  if (window.CloudSync && typeof window.CloudSync.closeAuthModal === 'function') {
+    window.CloudSync.closeAuthModal();
+  }
+
+  const isOnline = (window.CloudSync && typeof window.CloudSync.isOnline === 'function')
+    ? window.CloudSync.isOnline()
+    : (typeof navigator === 'undefined' || navigator.onLine !== false);
+
+  if (!isOnline) {
+    await showAppAlert({
+      title: 'Internet Required',
+      message: 'Google Sign-In ke liye Internet ON hona zaroori hai. Kripya Wi-Fi ya Mobile Data ON karein, ya "Continue Offline" select karein.',
+      tone: 'warning'
+    });
+    return;
+  }
+
+  if (typeof Android !== 'undefined' && typeof Android.startGoogleSignIn === 'function') {
+    setGoogleButtonBusy(true);
+    Android.startGoogleSignIn();
+    return;
+  }
+
+  // Web/Desktop fallback
+  showGoogleAccountChooser();
+}
+
+window.onNativeGoogleAuthSuccess = function (authData) {
+  setGoogleButtonBusy(false);
+  if (!authData || !authData.email) return;
+
+  const cleanName = (authData.displayName && String(authData.displayName).trim())
+    ? String(authData.displayName).trim()
+    : String(authData.email).split('@')[0];
+
+  if (!getUserName() || getUserName() === 'Athlete') {
+    saveUserName(cleanName);
+  } else {
+    saveUserName(cleanName);
+  }
+
+  if (window.CloudSync && typeof window.CloudSync.signInWithGoogleAuthResult === 'function') {
+    window.CloudSync.signInWithGoogleAuthResult(authData);
+  }
+
+  closeModal('offlineWarningModal');
+  localStorage.removeItem(STORAGE_LOGGED_OUT);
+  localStorage.setItem(STORAGE_ONBOARDED, 'true');
+
+  if (typeof showAppToast === 'function') {
+    showAppToast(`☁️ Connected as ${cleanName} (${authData.email})!`);
+  }
+
+  if (localStorage.getItem(STORAGE_PLAN_CONFIGURED) === 'true') {
+    const screen = document.getElementById('viewOnboarding');
+    if (screen) {
+      screen.classList.add('hidden');
+      screen.style.display = 'none';
+    }
+    resetOnboardingView();
+    updateUserGreeting();
+    renderHomeStats();
+    renderRoadmapHero();
+    switchView('home');
+    return;
+  }
+
+  goToOnboardingStep2();
+};
+
+window.onNativeGoogleAuthError = async function (msg) {
+  setGoogleButtonBusy(false);
+  await showAppAlert({
+    title: 'Google Sign-In',
+    message: msg || 'Google Sign-In complete nahi ho paya. Please internet check karke dubara try karein.',
+    tone: 'warning'
+  });
+};
+
+window.onNativeGoogleAuthCancelled = function () {
+  setGoogleButtonBusy(false);
+};
+
 function showGoogleAccountChooser() {
   const step1 = document.getElementById('onboardingStep1');
   const googleChooser = document.getElementById('onboardingGoogleChooser');
@@ -1144,45 +1245,21 @@ function renderGoogleAccountsList() {
     if (addRow) addRow.style.display = 'none';
     if (formWrap) formWrap.style.display = 'none';
     slot.innerHTML = `
-      <div style="padding: 16px 16px 14px; text-align: left;">
-        <div style="font-size: 0.74rem; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px;">
-          Google Account Sign-In
+      <div style="padding: 18px 16px; text-align: center;">
+        <div style="font-size: 0.78rem; color: #64748b; line-height: 1.45; margin-bottom: 14px;">
+          Apne Google account ko automatically connect karne ke liye neeche button par tap karein (Internet ON zaroori hai).
         </div>
-        <div style="position: relative; margin-bottom: 10px;">
-          <input 
-            type="email" 
-            id="inputCustomGoogleEmail" 
-            name="email" 
-            autocomplete="email" 
-            autocapitalize="off" 
-            spellcheck="false" 
-            placeholder="Enter your Google email (e.g. name@gmail.com)" 
-            style="width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 0.90rem; outline: none; transition: border-color 0.2s ease;">
-        </div>
-        <div style="position: relative; margin-bottom: 12px;">
-          <input 
-            type="text" 
-            id="inputCustomGoogleName" 
-            name="name" 
-            autocomplete="name" 
-            placeholder="Athlete Name (Optional)" 
-            style="width: 100%; box-sizing: border-box; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 12px; font-size: 0.90rem; outline: none; transition: border-color 0.2s ease;">
-        </div>
-        <button type="button" class="btn-google-sign-in" onclick="submitCustomGoogleAccount(false)" style="background: #0f172a; color: #ffffff; border-color: #0f172a; border-radius: 12px; padding: 12px; font-weight: 600; width: 100%; justify-content: center;">
+        <button type="button" class="btn-google-sign-in" onclick="startRealGoogleSignIn()" style="background: #0f172a; color: #ffffff; border-color: #0f172a; border-radius: 14px; padding: 13px; font-weight: 600; width: 100%; justify-content: center;">
           <svg viewBox="0 0 24 24" width="18" height="18">
             <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.15z"/>
             <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.27v3.15C3.25 21.31 7.31 24 12 24z"/>
             <path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.27C.46 8.2 0 10.04 0 12s.46 3.8 1.27 5.42l4.01-3.15z"/>
             <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.27 6.58l4.01 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>
           </svg>
-          <span style="color: #ffffff;">Sign In &amp; Sync Data</span>
+          <span style="color: #ffffff;">Continue with Google</span>
         </button>
       </div>
     `;
-    setTimeout(() => {
-      const emailInput = document.getElementById('inputCustomGoogleEmail');
-      if (emailInput) emailInput.focus();
-    }, 200);
     return;
   }
 
@@ -1275,6 +1352,15 @@ async function selectGoogleAccount(email, name, color) {
 }
 
 function handleContinueOfflineClick() {
+  // Never pop up offline modal if user is already inside the Dashboard
+  const screen = document.getElementById('viewOnboarding');
+  if (screen && (screen.classList.contains('hidden') || screen.style.display === 'none')) {
+    return;
+  }
+  if (localStorage.getItem(STORAGE_PLAN_CONFIGURED) === 'true') {
+    directOpenDashboardOffline();
+    return;
+  }
   openModal('offlineWarningModal');
 }
 

@@ -66,30 +66,69 @@
     return accountObj;
   }
 
-  function signInWithGoogleAccount(account) {
-    if (!account || !account.email) {
-      return Promise.reject(new Error('Invalid Google account'));
+  function isDeviceOnline() {
+    try {
+      if (typeof global.Android !== 'undefined' && typeof global.Android.isInternetConnected === 'function') {
+        return !!global.Android.isInternetConnected();
+      }
+    } catch (e) {}
+    return typeof navigator === 'undefined' || navigator.onLine !== false;
+  }
+
+  function signInWithGoogleAuthResult(authData) {
+    if (!authData || !authData.email) {
+      return Promise.reject(new Error('Invalid Google account data'));
     }
-    var cleanEmail = account.email.trim();
-    var cleanName = account.name || cleanEmail.split('@')[0];
-    var uid = 'goog_' + btoa(cleanEmail).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24);
+    var cleanEmail = String(authData.email).trim();
+    var cleanName = (authData.displayName && String(authData.displayName).trim())
+      ? String(authData.displayName).trim()
+      : cleanEmail.split('@')[0];
+    var uid = authData.uid || ('goog_' + btoa(cleanEmail).replace(/[^a-zA-Z0-9]/g, '').slice(0, 24));
+    var hasToken = !!(authData.idToken && String(authData.idToken).trim());
 
     var user = {
       uid: uid,
       email: cleanEmail,
       displayName: cleanName,
+      photoUrl: authData.photoUrl || '',
       provider: 'google.com',
-      avatarColor: account.avatarColor || '#7c3aed',
+      idToken: hasToken ? String(authData.idToken) : '',
+      refreshToken: authData.refreshToken || '',
+      expiresAt: hasToken ? (Math.floor(Date.now() / 1000) + Number(authData.expiresIn || 3500)) : 0,
+      isLocalPickerOnly: !!authData.isLocalPickerOnly || !hasToken,
+      avatarColor: authData.avatarColor || '#0284c7',
       syncedAt: new Date().toISOString()
     };
 
+    addGoogleAccount(cleanName, cleanEmail);
     saveStoredUser(user);
+
     if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('tushu_gym_user_name_v1', cleanName);
+      var curName = localStorage.getItem('tushu_gym_user_name_v1');
+      if (!curName || curName === 'Athlete') {
+        localStorage.setItem('tushu_gym_user_name_v1', cleanName);
+      }
     }
-    // Automatically trigger cloud sync (pull down existing cloud doc or push local)
-    syncCloudData(true);
+
+    if (hasToken) {
+      syncCloudData(true);
+    } else {
+      syncState.syncStatus = 'needs_auth';
+      renderCloudAccountWidget();
+    }
     return Promise.resolve(user);
+  }
+
+  function signInWithGoogleAccount(account) {
+    return signInWithGoogleAuthResult({
+      email: account && account.email,
+      displayName: account && (account.name || account.displayName),
+      avatarColor: account && account.avatarColor,
+      idToken: account && account.idToken,
+      refreshToken: account && account.refreshToken,
+      uid: account && account.uid,
+      isLocalPickerOnly: !(account && account.idToken)
+    });
   }
 
   var syncState = {
@@ -281,10 +320,17 @@
     });
   }
 
-  function signOutAthlete() {
+  function signOutAthlete(silent) {
     saveStoredUser(null);
+    syncState.isSyncing = false;
+    syncState.syncStatus = 'idle';
+    syncState.lastError = '';
     updateAuthUIState();
-    if (typeof global.showAppToast === 'function') {
+    var modal = typeof document !== 'undefined' ? document.getElementById('cloudAuthModal') : null;
+    if (modal && modal.classList.contains('open')) {
+      renderAuthModalContent('signin');
+    }
+    if (!silent && typeof global.showAppToast === 'function') {
       global.showAppToast('☁️ Signed out of Cloud Sync. Local offline data preserved.');
     }
   }
@@ -480,12 +526,20 @@
 
   function syncCloudData(pullFirst) {
     var user = getStoredUser();
-    if (!user || !user.uid) return Promise.resolve(null);
+    if (!user || !user.uid) return Promise.resolve(false);
 
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    if (!isDeviceOnline()) {
+      syncState.isSyncing = false;
       syncState.syncStatus = 'offline';
       renderCloudAccountWidget();
-      return Promise.resolve(null);
+      return Promise.resolve(false);
+    }
+
+    if (!user.idToken) {
+      syncState.isSyncing = false;
+      syncState.syncStatus = 'needs_auth';
+      renderCloudAccountWidget();
+      return Promise.resolve(false);
     }
 
     syncState.isSyncing = true;
@@ -493,7 +547,7 @@
     renderCloudAccountWidget();
 
     return getValidIdToken().then(function (token) {
-      if (!token) throw new Error('No valid authentication token');
+      if (!token) throw new Error('Google Cloud session expired. Please sign in with Google again.');
       var docUrl = getFirestoreDocUrl(user.uid);
 
       if (pullFirst) {
@@ -612,10 +666,13 @@
       statusText = 'Syncing...';
       statusColor = '#3b82f6';
     } else if (syncState.syncStatus === 'offline') {
-      statusText = 'Offline';
+      statusText = 'No Internet';
+      statusColor = '#f59e0b';
+    } else if (syncState.syncStatus === 'needs_auth' || !user.idToken) {
+      statusText = 'Verify Sync';
       statusColor = '#f59e0b';
     } else if (syncState.syncStatus === 'error') {
-      statusText = 'Sync Error';
+      statusText = 'Tap Sync';
       statusColor = '#ef4444';
     }
 
@@ -629,7 +686,7 @@
           '</div>' +
         '</div>' +
         '<div style="display:flex; gap:6px; flex-shrink:0;">' +
-          '<button type="button" class="btn-chip" style="font-size:0.72rem; padding:5px 9px;" onclick="CloudSync.syncNow(true)" ' + (syncState.isSyncing ? 'disabled' : '') + '>Sync 🔄</button>' +
+          '<button type="button" class="btn-chip" style="font-size:0.72rem; padding:5px 9px;" onclick="CloudSync.handleHomeSyncClick()" ' + (syncState.isSyncing ? 'disabled' : '') + '>Sync 🔄</button>' +
           '<button type="button" class="btn-chip" style="font-size:0.72rem; padding:5px 9px;" onclick="CloudSync.openAuthModal()">Account</button>' +
         '</div>' +
       '</div>';
@@ -697,7 +754,8 @@
     if (user) {
       var lastSyncStr = syncState.lastSyncTime
         ? syncState.lastSyncTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        : (localStorage.getItem(STORAGE_LAST_SYNC_KEY) ? new Date(localStorage.getItem(STORAGE_LAST_SYNC_KEY)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Never');
+        : (localStorage.getItem(STORAGE_LAST_SYNC_KEY) ? new Date(localStorage.getItem(STORAGE_LAST_SYNC_KEY)).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Not synced yet');
+      var hasCloudToken = !!user.idToken;
 
       body.innerHTML = '' +
         '<div style="text-align:center; padding:10px 0 16px;">' +
@@ -706,87 +764,54 @@
           '</div>' +
           '<h4 style="font-size:1.05rem; font-weight:800; color:#0f172a; margin-bottom:2px;">' + safeEscape(user.displayName || 'Athlete') + '</h4>' +
           '<div style="font-size:0.80rem; color:#64748b;">' + safeEscape(user.email) + '</div>' +
-          '<div style="display:inline-flex; align-items:center; gap:6px; background:#ecfdf5; color:#065f46; font-size:0.72rem; font-weight:700; padding:4px 10px; border-radius:20px; margin-top:10px;">' +
-            '<span style="width:6px; height:6px; background:#10b981; border-radius:50%;"></span>' +
-            'Cloud Backup Active • Last synced: ' + safeEscape(lastSyncStr) +
+          '<div style="display:inline-flex; align-items:center; gap:6px; background:' + (hasCloudToken ? '#ecfdf5; color:#065f46;' : '#fffbeb; color:#92400e;') + ' font-size:0.72rem; font-weight:700; padding:4px 10px; border-radius:20px; margin-top:10px;">' +
+            '<span style="width:6px; height:6px; background:' + (hasCloudToken ? '#10b981' : '#f59e0b') + '; border-radius:50%;"></span>' +
+            (hasCloudToken ? ('Cloud Backup Active • Last synced: ' + safeEscape(lastSyncStr)) : 'Google Cloud Verification Needed for Sync') +
           '</div>' +
         '</div>' +
-        '<div style="display:flex; flex-direction:column; gap:10px; margin-top:10px;">' +
-          '<button type="button" class="btn-primary-dark" style="width:100%; padding:12px; font-weight:700; border-radius:10px;" onclick="CloudSync.handleManualSync()">' +
-            (syncState.isSyncing ? 'Syncing...' : '🔄 Sync &amp; Backup Now') +
-          '</button>' +
-          '<button type="button" class="btn btn-secondary" style="width:100%; padding:11px; font-weight:600; border-radius:10px; background:#f1f5f9; color:#0f172a;" onclick="CloudSync.signOut()">' +
+        '<div id="cloudAuthAlert" style="margin-bottom:10px; font-size:0.78rem;"></div>' +
+        '<div style="display:flex; flex-direction:column; gap:10px; margin-top:6px;">' +
+          (hasCloudToken
+            ? '<button type="button" class="btn-primary-dark" style="width:100%; padding:12px; font-weight:700; border-radius:12px;" onclick="CloudSync.handleManualSync()">' +
+                (syncState.isSyncing ? 'Syncing...' : '🔄 Sync &amp; Backup Now') +
+              '</button>'
+            : '<button type="button" class="btn-google-sign-in" style="border-radius:12px; padding:12px; background:#0f172a; color:#ffffff; border-color:#0f172a;" onclick="CloudSync.closeAuthModal(); if(typeof startRealGoogleSignIn===\'function\'){startRealGoogleSignIn();}">' +
+                '<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.15z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.27v3.15C3.25 21.31 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.27C.46 8.2 0 10.04 0 12s.46 3.8 1.27 5.42l4.01-3.15z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.27 6.58l4.01 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/></svg>' +
+                '<span style="color:#ffffff;">Verify with Google to Enable Sync</span>' +
+              '</button>') +
+          '<button type="button" class="btn btn-secondary" style="width:100%; padding:11px; font-weight:600; border-radius:12px; background:#f1f5f9; color:#0f172a;" onclick="CloudSync.signOut()">' +
             'Sign Out of Cloud Account' +
           '</button>' +
         '</div>';
       return;
     }
 
-    var isSignUp = (mode === 'signup');
-    var isForgot = (mode === 'forgot');
-
-    if (isForgot) {
-      body.innerHTML = '' +
-        '<div style="padding:4px 0 12px;">' +
-          '<h4 style="font-size:1.05rem; font-weight:800; color:#0f172a; margin-bottom:4px;">Reset Password</h4>' +
-          '<p style="font-size:0.78rem; color:#64748b; margin-bottom:14px;">Enter your registered account email and we will send a password reset link.</p>' +
-          '<div class="form-group">' +
-            '<label style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:#475569;">Email Address</label>' +
-            '<input type="email" id="cloudAuthEmail" placeholder="your@email.com" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; margin-top:4px; font-size:0.9rem;">' +
-          '</div>' +
-          '<div id="cloudAuthAlert" style="margin-top:10px; font-size:0.78rem;"></div>' +
-          '<button type="button" class="btn-primary-dark" style="width:100%; padding:12px; font-weight:700; border-radius:10px; margin-top:14px;" onclick="CloudSync.handleSendReset()">' +
-            'Send Reset Email' +
-          '</button>' +
-          '<div style="text-align:center; margin-top:12px;">' +
-            '<a href="javascript:void(0)" onclick="CloudSync.renderAuthModalContent(\'signin\')" style="font-size:0.78rem; color:#0f172a; font-weight:600;">← Back to Sign In</a>' +
-          '</div>' +
-        '</div>';
-      return;
-    }
-
     body.innerHTML = '' +
-      '<div style="padding:4px 0 12px;">' +
-        '<div style="display:flex; border-bottom:1px solid #e2e8f0; margin-bottom:16px;">' +
-          '<button type="button" style="flex:1; padding:10px; font-size:0.85rem; font-weight:700; background:none; border:none; border-bottom:2.5px solid ' + (!isSignUp ? '#0f172a; color:#0f172a;' : 'transparent; color:#64748b;') + ' cursor:pointer;" onclick="CloudSync.renderAuthModalContent(\'signin\')">Sign In</button>' +
-          '<button type="button" style="flex:1; padding:10px; font-size:0.85rem; font-weight:700; background:none; border:none; border-bottom:2.5px solid ' + (isSignUp ? '#0f172a; color:#0f172a;' : 'transparent; color:#64748b;') + ' cursor:pointer;" onclick="CloudSync.renderAuthModalContent(\'signup\')">Create Account</button>' +
+      '<div style="padding:8px 2px 12px; text-align:center;">' +
+        '<div style="width:54px; height:54px; border-radius:50%; background:#f8fafc; border:1px solid #e2e8f0; display:flex; align-items:center; justify-content:center; margin:0 auto 12px;">' +
+          '<svg viewBox="0 0 24 24" width="26" height="26">' +
+            '<path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.15z"/>' +
+            '<path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.27v3.15C3.25 21.31 7.31 24 12 24z"/>' +
+            '<path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.27C.46 8.2 0 10.04 0 12s.46 3.8 1.27 5.42l4.01-3.15z"/>' +
+            '<path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.27 6.58l4.01 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>' +
+          '</svg>' +
         '</div>' +
-
-        (isSignUp ? '' +
-          '<div class="form-group" style="margin-bottom:12px;">' +
-            '<label style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:#475569;">Your Name</label>' +
-            '<input type="text" id="cloudAuthName" placeholder="Athlete Name" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; margin-top:4px; font-size:0.9rem;">' +
-          '</div>' : '') +
-
-        '<div class="form-group" style="margin-bottom:12px;">' +
-          '<label style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:#475569;">Email Address</label>' +
-          '<input type="email" id="cloudAuthEmail" placeholder="your@email.com" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; margin-top:4px; font-size:0.9rem;">' +
-        '</div>' +
-
-        '<div class="form-group" style="margin-bottom:6px;">' +
-          '<label style="font-size:0.75rem; font-weight:700; text-transform:uppercase; color:#475569;">Password</label>' +
-          '<input type="password" id="cloudAuthPass" placeholder="Min. 6 characters" style="width:100%; padding:10px 12px; border:1px solid #cbd5e1; border-radius:10px; margin-top:4px; font-size:0.9rem;">' +
-        '</div>' +
-
-        (!isSignUp ? '' +
-          '<div style="text-align:right; margin-bottom:12px;">' +
-            '<a href="javascript:void(0)" onclick="CloudSync.renderAuthModalContent(\'forgot\')" style="font-size:0.74rem; color:#64748b; text-decoration:none;">Forgot password?</a>' +
-          '</div>' : '<div style="margin-bottom:12px;"></div>') +
-
+        '<h4 style="font-size:1.1rem; font-weight:800; color:#0f172a; margin-bottom:6px;">Sign in with Google</h4>' +
+        '<p style="font-size:0.80rem; color:#64748b; line-height:1.45; margin:0 0 16px;">' +
+          'Apne Google account ko connect karein taaki aapka workout, nutrition, habits aur Pro status hamesha cloud mein backup rahe.' +
+        '</p>' +
         '<div id="cloudAuthAlert" style="margin-bottom:10px; font-size:0.78rem;"></div>' +
-
-        '<button type="button" class="btn-primary-dark" style="width:100%; padding:12px; font-weight:700; border-radius:10px;" onclick="' + (isSignUp ? 'CloudSync.handleEmailSignUp()' : 'CloudSync.handleEmailSignIn()') + '">' +
-          (isSignUp ? 'Create Cloud Account &amp; Sync' : 'Sign In &amp; Restore Data') +
+        '<button type="button" class="btn-google-sign-in" style="border-radius:14px; padding:14px 18px; background:#0f172a; color:#ffffff; border-color:#0f172a; box-shadow:0 6px 18px rgba(15,23,42,0.18);" onclick="CloudSync.closeAuthModal(); if(typeof startRealGoogleSignIn===\'function\'){startRealGoogleSignIn();}">' +
+          '<svg viewBox="0 0 24 24" width="20" height="20">' +
+            '<path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.8-2.4 3.66v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.15z"/>' +
+            '<path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.1-6.72-4.93H1.27v3.15C3.25 21.31 7.31 24 12 24z"/>' +
+            '<path fill="#FBBC05" d="M5.28 14.27c-.25-.72-.38-1.49-.38-2.27s.13-1.55.38-2.27V6.58H1.27C.46 8.2 0 10.04 0 12s.46 3.8 1.27 5.42l4.01-3.15z"/>' +
+            '<path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.69 1.27 6.58l4.01 3.15c.95-2.83 3.6-4.98 6.72-4.98z"/>' +
+          '</svg>' +
+          '<span style="color:#ffffff;">Continue with Google</span>' +
         '</button>' +
-
-        '<div style="margin:16px 0; display:flex; align-items:center; gap:10px;">' +
-          '<div style="flex:1; height:1px; background:#e2e8f0;"></div>' +
-          '<span style="font-size:0.72rem; color:#94a3b8; font-weight:600; text-transform:uppercase;">100% Private Cloud Backup</span>' +
-          '<div style="flex:1; height:1px; background:#e2e8f0;"></div>' +
-        '</div>' +
-
-        '<div style="font-size:0.72rem; color:#64748b; text-align:center; line-height:1.4;">' +
-          'Your workouts, habits, food logs, and Pro status stay saved to this email even if you switch phones or delete the app.' +
+        '<div style="margin-top:14px; font-size:0.72rem; color:#64748b; line-height:1.4;">' +
+          '🌐 Internet connection required for Google Authentication &amp; Cloud Sync.' +
         '</div>' +
       '</div>';
   }
@@ -875,13 +900,54 @@
       });
   }
 
+  function handleHomeSyncClick() {
+    var user = getStoredUser();
+    if (!user || !user.idToken) {
+      if (typeof global.startRealGoogleSignIn === 'function') {
+        global.startRealGoogleSignIn();
+      } else {
+        openAuthModal();
+      }
+      return;
+    }
+    if (!isDeviceOnline()) {
+      syncState.syncStatus = 'offline';
+      renderCloudAccountWidget();
+      if (typeof global.showAppToast === 'function') {
+        global.showAppToast('📡 Internet is OFF. Turn on Wi-Fi or Mobile Data to sync.');
+      }
+      return;
+    }
+    syncCloudData(true).then(function (ok) {
+      if (ok && typeof global.showAppToast === 'function') {
+        global.showAppToast('☁️ Cloud Sync Complete! All data is up to date.');
+      } else if (!ok && typeof global.showAppToast === 'function') {
+        global.showAppToast('⚠️ ' + (syncState.lastError || 'Sync could not finish. Please try again.'));
+      }
+    });
+  }
+
   function handleManualSync() {
+    var user = getStoredUser();
+    if (!user || !user.idToken) {
+      closeAuthModal();
+      if (typeof global.startRealGoogleSignIn === 'function') {
+        global.startRealGoogleSignIn();
+      }
+      return;
+    }
+    if (!isDeviceOnline()) {
+      showModalAlert('Internet is OFF. Please turn on Mobile Data or Wi-Fi to sync.', true);
+      return;
+    }
     syncState.isSyncing = true;
     renderAuthModalContent('user');
     syncCloudData(true).then(function (ok) {
       renderAuthModalContent('user');
       if (ok && typeof global.showAppToast === 'function') {
         global.showAppToast('☁️ Cloud Sync Complete! All data is up to date.');
+      } else if (!ok) {
+        showModalAlert(syncState.lastError || 'Could not sync right now. Try re-signing in with Google.', true);
       }
     });
   }
@@ -909,6 +975,7 @@
   // Global Export
   global.CloudSync = {
     config: FIREBASE_CONFIG,
+    isOnline: isDeviceOnline,
     signInWithEmail: signInWithEmail,
     signUpWithEmail: signUpWithEmail,
     sendPasswordReset: sendPasswordReset,
@@ -917,6 +984,7 @@
     getGoogleAccounts: getGoogleAccounts,
     addGoogleAccount: addGoogleAccount,
     signInWithGoogleAccount: signInWithGoogleAccount,
+    signInWithGoogleAuthResult: signInWithGoogleAuthResult,
     syncNow: syncCloudData,
     triggerAutoSync: triggerAutoSync,
     openAuthModal: openAuthModal,
@@ -925,6 +993,7 @@
     handleEmailSignIn: handleEmailSignIn,
     handleEmailSignUp: handleEmailSignUp,
     handleSendReset: handleSendReset,
+    handleHomeSyncClick: handleHomeSyncClick,
     handleManualSync: handleManualSync
   };
 
