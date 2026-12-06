@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "102145180610",
+    "project_id": "codebytushu-gym",
+    "storage_bucket": "codebytushu-gym.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:102145180610:android:bcfae041ae2c63c3e48c5b",
+        "android_client_info": {
+          "package_name": "com.codebytushu.gymplan"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "102145180610-8ctpi85kqruddgb14nn1pnlg9t242s27.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA54h5u8MUJLqhbqSV1jcf-dG7-aUIbXxE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "102145180610-8ctpi85kqruddgb14nn1pnlg9t242s27.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

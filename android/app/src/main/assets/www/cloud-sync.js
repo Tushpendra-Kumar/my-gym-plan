@@ -325,6 +325,11 @@
     syncState.isSyncing = false;
     syncState.syncStatus = 'idle';
     syncState.lastError = '';
+    try {
+      if (typeof global.Android !== 'undefined' && typeof global.Android.signOutGoogle === 'function') {
+        global.Android.signOutGoogle();
+      }
+    } catch (e) {}
     updateAuthUIState();
     var modal = typeof document !== 'undefined' ? document.getElementById('cloudAuthModal') : null;
     if (modal && modal.classList.contains('open')) {
