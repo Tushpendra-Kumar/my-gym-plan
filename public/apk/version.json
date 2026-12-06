@@ -1,0 +1,39 @@
+﻿{
+    "versionCode":  17,
+    "versionName":  "0.07.2",
+    "apkUrl":  "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/public/apk/GymPlan.apk",
+    "notes":  "In-app OTA self-update system with multi-mirror uncached check, stale-CDN guard \u0026 FileProvider APK installer",
+    "updatedAt":  "2026-12-06T12:09:38Z",
+    "releases":  [
+                     {
+                         "versionCode":  17,
+                         "versionName":  "0.07.2",
+                         "updatedAt":  "2026-12-06T12:09:38Z",
+                         "points":  [
+                                        "Complete in-app OTA APK self-update system (no manual re-download needed)",
+                                        "Multi-mirror uncached version check (GitHub API, Live Site, Raw \u0026 jsDelivr)",
+                                        "Stale-CDN protection verifying archive versionCode before installing",
+                                        "Cumulative missed-release changelog, live MB progress bar \u0026 FileProvider installer"
+                                    ]
+                     },
+                     {
+                         "versionCode":  16,
+                         "versionName":  "0.07.1",
+                         "updatedAt":  "2026-12-06T11:54:00Z",
+                         "points":  [
+                                        "Integrated google-services.json with native In-App Google Sign-In",
+                                        "Seamless Firebase ID token exchange for Cloud Sync"
+                                    ]
+                     },
+                     {
+                         "versionCode":  15,
+                         "versionName":  "0.07.0",
+                         "updatedAt":  "2026-12-05T10:05:00Z",
+                         "points":  [
+                                        "Fixed hero image overlay bar on Google chooser screen",
+                                        "Fixed Dashboard Sync \u0026 Offline Mode Notice flow",
+                                        "Fixed post-logout Google re-login flow"
+                                    ]
+                     }
+                 ]
+}

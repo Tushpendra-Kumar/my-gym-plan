@@ -66,6 +66,7 @@ jobs:
           files: |
             android/app/build/outputs/apk/debug/GymPlan.apk
             ota-manifest.json
+            public/apk/version.json
 
       - name: Auto-Sync to CodeByTushu Website
         if: success()

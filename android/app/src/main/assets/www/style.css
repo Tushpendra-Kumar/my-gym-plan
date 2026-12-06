@@ -130,7 +130,7 @@ body {
   transform: scale(1.04);
 }
 
-.btn-notification {
+.btn-notification, .btn-ota-header {
   position: relative;
 }
 
@@ -143,6 +143,24 @@ body {
   background: var(--apple-red);
   border-radius: 50%;
   border: 1.5px solid #ffffff;
+}
+
+.header-ota-dot {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 8px;
+  height: 8px;
+  background: #10b981;
+  border-radius: 50%;
+  border: 1.5px solid #ffffff;
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.28);
+  animation: otaPulseDot 1.8s infinite ease-in-out;
+}
+
+@keyframes otaPulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.8; }
 }
 
 /* Clean Header Typography */
@@ -6311,7 +6329,7 @@ body {
 }
 
 /* ============================================================
-   GOOGLE SIGN-IN & MODERN ONBOARDING THEME (v0.07.1)
+   GOOGLE SIGN-IN & MODERN ONBOARDING THEME (v0.07.2)
    ============================================================ */
 .btn-google-sign-in {
   display: flex;
@@ -6445,4 +6463,116 @@ body {
   color: #ffffff;
   font-size: 0.9rem;
   flex-shrink: 0;
+}
+
+/* ============================================================
+   IN-APP OTA SELF-UPDATE DIALOG STYLES (v0.07.2)
+   ============================================================ */
+.ota-dialog-hero {
+  text-align: center;
+  padding: 6px 4px 14px;
+}
+
+.ota-dialog-badge-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 12px;
+}
+
+.ota-dialog-version-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  margin-bottom: 10px;
+}
+
+.ota-release-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  text-align: left;
+}
+
+.ota-release-card.is-latest {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+}
+
+.ota-release-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.ota-release-pill {
+  font-size: 0.65rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.ota-release-pill.latest {
+  background: #15803d;
+  color: #ffffff;
+}
+
+.ota-release-pill.missed {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.ota-release-points {
+  margin: 0;
+  padding-left: 16px;
+  font-size: 0.78rem;
+  color: #334155;
+  line-height: 1.5;
+}
+
+.ota-release-points li + li {
+  margin-top: 4px;
+}
+
+.ota-dialog-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ota-dialog-btn-primary {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: none;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.ota-dialog-btn-secondary {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
 }

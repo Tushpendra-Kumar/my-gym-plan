@@ -65,12 +65,18 @@ public class MainActivity extends AppCompatActivity {
     private GoogleSignInClient googleSignInClient;
     private static final String FIREBASE_WEB_API_KEY = "AIzaSyCFcS72VEpqeH6rEkaKTLPLy15wXNTPukU";
 
+    // In-App APK Self-Update State (FileProvider + Permission Resume)
+    private File pendingApkInstallFile = null;
+    private long pendingApkVersionCode = 0L;
+    private String pendingApkVersionName = "";
+    private volatile boolean waitingInstallPermissionResume = false;
+
     // Live OTA & GitHub Releases Configuration (Tushpendra-Kumar/my-gym-plan)
     private static final String OTA_RAW_BASE = "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/";
     private static final String OTA_MANIFEST_URL = OTA_RAW_BASE + "ota-manifest.json";
     private static final String OTA_RELEASES_URL = "https://github.com/Tushpendra-Kumar/my-gym-plan/releases/latest";
-    private static final int BUNDLED_OTA_BUILD_NUMBER = 24;
-    private static final String BUNDLED_OTA_VERSION = "0.07.1";
+    private static final int BUNDLED_OTA_BUILD_NUMBER = 25;
+    private static final String BUNDLED_OTA_VERSION = "0.07.2";
     private static final String OTA_PREFS = "tushu_ota_state";
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -324,6 +330,14 @@ public class MainActivity extends AppCompatActivity {
         if (webView != null) {
             webView.onResume();
         }
+        // Auto-resume APK installation when returning from Settings with Unknown Sources permission enabled
+        if (waitingInstallPermissionResume && pendingApkInstallFile != null && pendingApkInstallFile.exists()) {
+            if (OtaUpdateManager.canInstallPackages(this)) {
+                waitingInstallPermissionResume = false;
+                notifyApkOtaReadyToInstall(pendingApkVersionName, pendingApkVersionCode);
+                OtaUpdateManager.launchApkInstaller(this, pendingApkInstallFile);
+            }
+        }
     }
 
     @Override
@@ -537,6 +551,86 @@ public class MainActivity extends AppCompatActivity {
             } catch (Exception e) {
                 return "{\"versionName\":\"" + BUNDLED_OTA_VERSION + "\",\"versionCode\":7,\"otaVersion\":\"" + BUNDLED_OTA_VERSION + "\",\"otaBuildNumber\":" + BUNDLED_OTA_BUILD_NUMBER + ",\"hasOtaActive\":false}";
             }
+        }
+
+        @JavascriptInterface
+        public String getApkOtaStartupInfo() {
+            return OtaUpdateManager.getStartupState(mContext).toString();
+        }
+
+        @JavascriptInterface
+        public void acknowledgeJustUpdated() {
+            OtaUpdateManager.acknowledgeJustUpdated(mContext);
+        }
+
+        @JavascriptInterface
+        public void checkForApkUpdate() {
+            OtaUpdateManager.checkForUpdates(mContext, result -> notifyApkOtaCheckResult(result.toString()));
+        }
+
+        @JavascriptInterface
+        public void downloadAndInstallApkUpdate(long expectedVersionCode, String manifestApkUrl, String remoteVersionName) {
+            pendingApkVersionCode = expectedVersionCode;
+            pendingApkVersionName = remoteVersionName != null ? remoteVersionName : "";
+            OtaUpdateManager.downloadApkWithGuard(mContext, expectedVersionCode, manifestApkUrl, new OtaUpdateManager.DownloadCallback() {
+                @Override
+                public void onProgress(int percent, double downloadedMb, double totalMb, String mirrorLabel) {
+                    notifyApkOtaDownloadProgress(percent, downloadedMb, totalMb, mirrorLabel);
+                }
+
+                @Override
+                public void onVerifiedReady(File apkFile, long archiveVersionCode) {
+                    pendingApkInstallFile = apkFile;
+                    pendingApkVersionCode = archiveVersionCode;
+                    runOnUiThread(() -> {
+                        if (!OtaUpdateManager.canInstallPackages(MainActivity.this)) {
+                            waitingInstallPermissionResume = true;
+                            notifyApkOtaNeedsPermission(pendingApkVersionName, archiveVersionCode);
+                        } else {
+                            waitingInstallPermissionResume = false;
+                            notifyApkOtaReadyToInstall(pendingApkVersionName, archiveVersionCode);
+                            OtaUpdateManager.launchApkInstaller(MainActivity.this, apkFile);
+                        }
+                    });
+                }
+
+                @Override
+                public void onError(String message) {
+                    notifyApkOtaDownloadError(message);
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openInstallPermissionSettings() {
+            runOnUiThread(() -> {
+                try {
+                    waitingInstallPermissionResume = true;
+                    startActivity(OtaUpdateManager.buildInstallPermissionIntent(MainActivity.this));
+                } catch (Exception e) {
+                    waitingInstallPermissionResume = false;
+                    notifyApkOtaDownloadError("Unable to open Install Unknown Apps settings.");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void launchDownloadedApkInstall() {
+            runOnUiThread(() -> {
+                if (pendingApkInstallFile == null || !pendingApkInstallFile.exists()) {
+                    notifyApkOtaDownloadError("Downloaded APK not found. Please re-download.");
+                    return;
+                }
+                if (!OtaUpdateManager.canInstallPackages(MainActivity.this)) {
+                    waitingInstallPermissionResume = true;
+                    notifyApkOtaNeedsPermission(pendingApkVersionName, pendingApkVersionCode);
+                    return;
+                }
+                boolean launched = OtaUpdateManager.launchApkInstaller(MainActivity.this, pendingApkInstallFile);
+                if (!launched) {
+                    notifyApkOtaDownloadError("Could not launch Android package installer.");
+                }
+            });
         }
 
         @JavascriptInterface
@@ -1039,6 +1133,42 @@ public class MainActivity extends AppCompatActivity {
     private void deliverGoogleAuthCancelled() {
         if (webView == null) return;
         String js = "if (window.onNativeGoogleAuthCancelled) { window.onNativeGoogleAuthCancelled(); }";
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private void notifyApkOtaCheckResult(String jsonStr) {
+        if (webView == null) return;
+        String js = "if (window.onApkOtaCheckResult) { window.onApkOtaCheckResult(" + jsonStr + "); }";
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private void notifyApkOtaDownloadProgress(int pct, double dlMb, double totMb, String mirrorLabel) {
+        if (webView == null) return;
+        String safeMirror = JSONObject.quote(mirrorLabel != null ? mirrorLabel : "Mirror");
+        String js = String.format(Locale.US,
+                "if (window.onApkOtaDownloadProgress) { window.onApkOtaDownloadProgress(%d, %.2f, %.2f, %s); }",
+                pct, dlMb, totMb, safeMirror);
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private void notifyApkOtaNeedsPermission(String verName, long verCode) {
+        if (webView == null) return;
+        String safeVer = JSONObject.quote(verName != null ? verName : "");
+        String js = "if (window.onApkOtaNeedsPermission) { window.onApkOtaNeedsPermission(" + safeVer + "," + verCode + "); }";
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private void notifyApkOtaReadyToInstall(String verName, long verCode) {
+        if (webView == null) return;
+        String safeVer = JSONObject.quote(verName != null ? verName : "");
+        String js = "if (window.onApkOtaReadyToInstall) { window.onApkOtaReadyToInstall(" + safeVer + "," + verCode + "); }";
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private void notifyApkOtaDownloadError(String msg) {
+        if (webView == null) return;
+        String safeMsg = JSONObject.quote(msg != null ? msg : "Download failed.");
+        String js = "if (window.onApkOtaDownloadError) { window.onApkOtaDownloadError(" + safeMsg + "); }";
         webView.post(() -> webView.evaluateJavascript(js, null));
     }
 }
