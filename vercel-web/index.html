@@ -222,9 +222,26 @@
       var submitBtn = document.getElementById('paySubmitBtn');
       var statusEl = document.getElementById('checkoutStatus');
 
-      function showStatus(type, message) {
+      function showStatus(type, message, appOrderId) {
         statusEl.className = 'checkout-status ' + type;
         statusEl.textContent = message;
+        if (appOrderId) {
+          var actions = document.createElement('div');
+          actions.style.marginTop = '10px';
+          actions.style.display = 'flex';
+          actions.style.gap = '8px';
+          actions.style.flexWrap = 'wrap';
+
+          var appLink = document.createElement('a');
+          appLink.href = 'gymplan://pro-paid?order_id=' + encodeURIComponent(appOrderId);
+          appLink.className = 'btn btn-primary';
+          appLink.style.padding = '9px 14px';
+          appLink.style.fontSize = '0.84rem';
+          appLink.textContent = 'Open Gym Plan App & Unlock Pro';
+          actions.appendChild(appLink);
+
+          statusEl.appendChild(actions);
+        }
       }
 
       function setBusy(busy) {
@@ -249,7 +266,9 @@
               showStatus(
                 'success',
                 'Payment verified (PAID)! Order ID: ' + res.data.order_id +
-                ' • Amount: ₹' + res.data.order_amount + ' ' + res.data.order_currency
+                ' • Amount: ₹' + res.data.order_amount + ' ' + res.data.order_currency +
+                ' — Tap below to unlock Pro in the app (or copy the Order ID above).',
+                res.data.order_id
               );
             } else {
               showStatus(

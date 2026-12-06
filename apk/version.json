@@ -1,18 +1,28 @@
 {
-    "versionCode":  18,
-    "versionName":  "0.07.3",
+    "versionCode":  19,
+    "versionName":  "0.07.4",
     "apkUrl":  "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/public/apk/GymPlan.apk",
-    "notes":  "Dynamic Pro vs Unpro membership logos \u0026 Pro test pricing ₹5",
-    "updatedAt":  "2026-12-06T12:18:12Z",
+    "notes":  "Cashfree online checkout and deep-link verification in Gym Plan Pro",
+    "updatedAt":  "2026-12-06T14:07:58Z",
     "releases":  [
+                     {
+                         "versionCode":  19,
+                         "versionName":  "0.07.4",
+                         "updatedAt":  "2026-12-06T14:07:58Z",
+                         "points":  [
+                                        "Added Cashfree online payment checkout button in Pro Coach",
+                                        "Added gymplan://pro-paid deep link and in-app Order ID verification",
+                                        "Updated web portal sync for instant Pro Lifetime unlock"
+                                    ]
+                     },
                      {
                          "versionCode":  18,
                          "versionName":  "0.07.3",
                          "updatedAt":  "2026-12-06T12:18:12Z",
                          "points":  [
                                         "Gold Crown Pro logo unlocked automatically for Pro members",
-                                        "Monochrome Unpro logo for free users & default launcher icon",
-                                        "Updated Pro Lifetime test price from ₹499 to ₹5 across UI & UPI checkout"
+                                        "Monochrome Unpro logo for free users \u0026 default launcher icon",
+                                        "Updated Pro Lifetime test price from â‚¹499 to â‚¹5 across UI \u0026 UPI checkout"
                                     ]
                      },
                      {

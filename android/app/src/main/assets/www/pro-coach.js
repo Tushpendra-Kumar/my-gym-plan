@@ -11,6 +11,7 @@
   var PRO_PAYEE_NAME = 'CodeByTushu';
   var PRO_PRICE_INR = 5;
   var PRO_LICENSE_SALT = 'CODEBYTUSHU_PRO_499_VERIFY_2026_TSH';
+  var CASHFREE_PORTAL_URL = 'https://my-gym-plan-vercel-web.vercel.app';
   var UNPRO_MEMBER_LOGO_URL = './images/unpro members logo/android-chrome-192x192.png';
   var PRO_MEMBER_LOGO_URL = './images/pro members logo/android-chrome-192x192.png';
 
@@ -572,6 +573,19 @@
           '<span class="pro-price-tag">₹5 INR</span>' +
         '</div>' +
         statusBanner +
+        '<div class="pro-vip-pass-card" style="margin: 14px 0; padding: 14px; background: rgba(0, 122, 255, 0.06); border: 1px solid rgba(0, 122, 255, 0.24); border-radius: 12px;">' +
+          '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">' +
+            '<div>' +
+              '<strong style="font-size: 0.90rem; color: var(--text-primary); display: block;">💳 Cashfree Online Checkout (UPI / Cards)</strong>' +
+              '<span style="font-size: 0.74rem; color: var(--text-secondary); display: block; line-height: 1.35; margin-top: 2px;">Pay ₹' + PRO_PRICE_INR + ' securely via Cashfree on our official portal and unlock Pro automatically.</span>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="btn-primary-dark" style="width:100%; font-weight:700; padding:12px; border-radius:10px;" onclick="initiateCashfreePayment()">⚡ Pay ₹' + PRO_PRICE_INR + ' via Cashfree Checkout</button>' +
+          '<div style="margin-top:10px; display:flex; gap:8px;">' +
+            '<input type="text" id="proCashfreeOrderInput" maxlength="64" placeholder="Paste Cashfree Order ID (GYMPRO_...)" value="' + safeEscape(c.cashfreeOrderId || '') + '" style="flex:1; font-size:0.82rem;">' +
+            '<button type="button" class="btn-secondary-light" style="white-space:nowrap; padding:9px 14px; font-weight:600;" onclick="verifyCashfreeOrder()">Verify Order</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="pro-vip-pass-card" style="margin: 14px 0; padding: 14px; background: rgba(52, 199, 89, 0.08); border: 1px solid rgba(52, 199, 89, 0.28); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">' +
           '<div>' +
             '<strong style="font-size: 0.88rem; color: var(--apple-green-dark); display: block;">⚡ Founder &amp; Athlete VIP Pass</strong>' +
@@ -866,6 +880,103 @@
     } else {
       notifyModalAlert('UPI ID: ' + PRO_UPI_ID, 'Beneficiary UPI ID', 'info');
     }
+  };
+
+  global.initiateCashfreePayment = function () {
+    var state = loadProState();
+    var ageEl = document.getElementById('proInputAge');
+    if (ageEl && ageEl.value) {
+      var collected = collectProfileFromDom(state.profile);
+      if (collected.error) {
+        notifyModalAlert(collected.error, 'Complete Required Profile First', 'error');
+        return;
+      }
+      state.profile = collected.profile;
+      saveProState(state);
+    }
+
+    if (global.Android && typeof global.Android.isInternetConnected === 'function' && !global.Android.isInternetConnected()) {
+      notifyModalAlert('Internet is OFF. Please turn on Mobile Data or Wi-Fi to pay via Cashfree.', 'No Internet Connection', 'error');
+      return;
+    }
+
+    var checkoutUrl = CASHFREE_PORTAL_URL + '/?requestId=' + encodeURIComponent(state.checkout.requestId) + '&source=app#pro-plan';
+    if (global.Android && typeof global.Android.openExternalUrl === 'function') {
+      global.Android.openExternalUrl(checkoutUrl);
+    } else if (typeof global.open === 'function') {
+      global.open(checkoutUrl, '_blank', 'noopener');
+    }
+  };
+
+  global.verifyCashfreeOrder = function (orderIdArg) {
+    var inputEl = document.getElementById('proCashfreeOrderInput');
+    var orderId = String(orderIdArg || (inputEl ? inputEl.value : '') || '').trim();
+
+    if (!/^[A-Za-z0-9_-]{6,64}$/.test(orderId)) {
+      notifyModalAlert('Please enter a valid Cashfree Order ID (e.g. GYMPRO_1733500000_A1B2C3).', 'Invalid Order ID', 'error');
+      return Promise.resolve(false);
+    }
+
+    if (global.Android && typeof global.Android.isInternetConnected === 'function' && !global.Android.isInternetConnected()) {
+      notifyModalAlert('Internet is OFF. Turn on Mobile Data or Wi-Fi to verify your Cashfree payment.', 'No Internet Connection', 'error');
+      return Promise.resolve(false);
+    }
+
+    return fetch(CASHFREE_PORTAL_URL + '/api/verify-order?order_id=' + encodeURIComponent(orderId))
+      .then(function (res) {
+        return res.json().then(function (data) {
+          return { ok: res.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        if (!result.ok || !result.data || !result.data.ok) {
+          notifyModalAlert((result.data && result.data.error) || 'Could not verify order with Cashfree.', 'Verification Failed', 'error');
+          return false;
+        }
+        if (!result.data.paid) {
+          notifyModalAlert('Order ' + result.data.order_id + ' status is "' + result.data.order_status + '". Complete the payment first and try again.', 'Payment Not Completed', 'info');
+          return false;
+        }
+
+        var state = loadProState();
+        var nowIso = new Date().toISOString();
+        state.checkout.cashfreeOrderId = result.data.order_id;
+        state.checkout.transactionId = result.data.order_id;
+        state.checkout.approvalRefNo = String(result.data.cf_order_id || result.data.order_id);
+        state.checkout.paymentStatus = 'VERIFIED';
+        state.checkout.unlocked = true;
+        state.checkout.verificationMethod = 'CASHFREE_PG';
+        state.checkout.verifiedAt = nowIso;
+        state.checkout.submittedAt = state.checkout.submittedAt || nowIso;
+        state.checkout.entitlementSignature = computeEntitlementSignature(state.checkout);
+        if (!state.profile.planStartDate) state.profile.planStartDate = getTodayIsoDate();
+        saveProState(state);
+
+        renderProHomeBanner();
+        if (typeof global.updatePersonalDashboardUI === 'function') global.updatePersonalDashboardUI();
+        activeTab = 'coach';
+        renderProModalContent();
+        notifyModalAlert(
+          'Cashfree payment verified (Order: ' + result.data.order_id + '). Welcome to Gym Plan Pro Lifetime!',
+          'Pro Lifetime Unlocked',
+          'success'
+        );
+        return true;
+      })
+      .catch(function () {
+        notifyModalAlert('Network error while verifying Cashfree payment. Please check your internet and try again.', 'Verification Error', 'error');
+        return false;
+      });
+  };
+
+  global.handleCashfreeReturnOrder = function (orderId) {
+    if (!orderId) return;
+    if (typeof global.openProModal === 'function') {
+      global.openProModal();
+    }
+    var inputEl = document.getElementById('proCashfreeOrderInput');
+    if (inputEl) inputEl.value = orderId;
+    global.verifyCashfreeOrder(orderId);
   };
 
   global.initiateUpiAppPayment = function () {

@@ -75,8 +75,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String OTA_RAW_BASE = "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/";
     private static final String OTA_MANIFEST_URL = OTA_RAW_BASE + "ota-manifest.json";
     private static final String OTA_RELEASES_URL = "https://github.com/Tushpendra-Kumar/my-gym-plan/releases/latest";
-    private static final int BUNDLED_OTA_BUILD_NUMBER = 26;
-    private static final String BUNDLED_OTA_VERSION = "0.07.3";
+    private static final int BUNDLED_OTA_BUILD_NUMBER = 27;
+    private static final String BUNDLED_OTA_VERSION = "0.07.4";
     private static final String OTA_PREFS = "tushu_ota_state";
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -308,6 +308,18 @@ public class MainActivity extends AppCompatActivity {
             // Trigger JavaScript deep link
             String js = "if (window.handleNotificationDeepLink) { window.handleNotificationDeepLink('" + reminderType + "'); }";
             webView.post(() -> webView.evaluateJavascript(js, null));
+        }
+
+        Uri data = intent.getData();
+        if (data != null && "gymplan".equals(data.getScheme()) && "pro-paid".equals(data.getHost())) {
+            String orderId = data.getQueryParameter("order_id");
+            if (orderId != null && !orderId.trim().isEmpty()) {
+                String safeOrderId = orderId.trim().replaceAll("[^A-Za-z0-9_-]", "");
+                if (!safeOrderId.isEmpty()) {
+                    String js = "if (window.handleCashfreeReturnOrder) { window.handleCashfreeReturnOrder('" + safeOrderId + "'); }";
+                    webView.post(() -> webView.evaluateJavascript(js, null));
+                }
+            }
         }
     }
 
@@ -808,7 +820,8 @@ public class MainActivity extends AppCompatActivity {
         public void openExternalUrl(String url) {
             runOnUiThread(() -> {
                 try {
-                    if (url != null && url.startsWith("https://github.com/Tushpendra-Kumar/")) {
+                    if (url != null && (url.startsWith("https://github.com/Tushpendra-Kumar/")
+                            || url.startsWith("https://my-gym-plan-vercel-web.vercel.app"))) {
                         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
                         startActivity(intent);
                     }
