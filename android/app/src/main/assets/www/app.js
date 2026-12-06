@@ -1850,6 +1850,9 @@ function updatePersonalDashboardUI() {
   }
   if (typeof window.getProEntitlementStatus === 'function') {
     const ent = window.getProEntitlementStatus();
+    if (typeof window.refreshMembershipLogos === 'function') {
+      window.refreshMembershipLogos(Boolean(ent && ent.unlocked));
+    }
     if (proTitleEl && proDescEl) {
       if (ent && ent.unlocked) {
         proTitleEl.textContent = 'Gym Plan Pro • Lifetime Verified';
@@ -1858,8 +1861,8 @@ function updatePersonalDashboardUI() {
         proTitleEl.textContent = 'Gym Plan Pro • Pending Verification';
         proDescEl.textContent = 'Transaction submitted. Tap to complete verification and activate Lifetime Pro.';
       } else {
-        proTitleEl.textContent = 'Gym Plan Pro (₹499 Lifetime)';
-        proDescEl.textContent = 'Unlock personalized diet, water & workout coaching for a one-time ₹499 fee.';
+        proTitleEl.textContent = 'Gym Plan Pro (₹5 Lifetime)';
+        proDescEl.textContent = 'Unlock personalized diet, water & workout coaching for a one-time ₹5 fee.';
       }
     }
   }

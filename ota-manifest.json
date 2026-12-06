@@ -2,16 +2,16 @@
     "app":  "My GYM Plan",
     "repo":  "Tushpendra-Kumar/my-gym-plan",
     "branch":  "main",
-    "version":  "0.07.2",
-    "buildNumber":  25,
-    "nativeVersionCode":  17,
-    "fileSize":  "5.3 MB",
+    "version":  "0.07.3",
+    "buildNumber":  26,
+    "nativeVersionCode":  18,
+    "fileSize":  "6.6 MB",
     "minAndroid":  "Android 8.0+",
     "isOfflineReady":  true,
-    "statusBadge":  "100% Offline Ready â€¢ Zero Cloud â€¢ Privacy First",
+    "statusBadge":  "100% Offline Ready ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Zero Cloud ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Privacy First",
     "downloadUrl":  "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/GymPlan.apk",
     "releasedAt":  "2026-12-06",
-    "notes":  "v0.07.2: Complete in-app OTA self-update system with multi-mirror uncached check, stale-CDN guard \u0026 FileProvider APK installer",
+    "notes":  "v0.07.3: Dynamic Pro vs Unpro membership logos \u0026 Pro test pricing â‚¹5",
     "releaseUrl":  "https://github.com/Tushpendra-Kumar/my-gym-plan/releases/latest",
     "files":  [
                   "index.html",
@@ -31,6 +31,8 @@
                   "images/custom-upi-qr.png",
                   "images/custom-upi-qr.svg",
                   "images/phonepe-merchant-qr.jpg",
-                  "images/phonepe-merchant-qr.png"
+                  "images/phonepe-merchant-qr.png",
+                  "images/pro members logo/android-chrome-192x192.png",
+                  "images/unpro members logo/android-chrome-192x192.png"
               ]
 }

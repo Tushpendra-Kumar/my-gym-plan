@@ -1,6 +1,6 @@
 // ============================================================
-// GYM PLAN PRO (LIFETIME ₹499) - PERSONALIZATION & UPI ENGINE
-// Powered by CodeByTushu • Version 0.05 • 100% Offline Ready
+// GYM PLAN PRO (LIFETIME ₹5) - PERSONALIZATION & UPI ENGINE
+// Powered by CodeByTushu • Version 0.07.3 • 100% Offline Ready
 // ============================================================
 
 (function (global) {
@@ -9,8 +9,35 @@
   var PRO_STORAGE_KEY = 'tushu_gym_pro_state_v1';
   var PRO_UPI_ID = 'Q788722929@ybl';
   var PRO_PAYEE_NAME = 'CodeByTushu';
-  var PRO_PRICE_INR = 499;
+  var PRO_PRICE_INR = 5;
   var PRO_LICENSE_SALT = 'CODEBYTUSHU_PRO_499_VERIFY_2026_TSH';
+  var UNPRO_MEMBER_LOGO_URL = './images/unpro members logo/android-chrome-192x192.png';
+  var PRO_MEMBER_LOGO_URL = './images/pro members logo/android-chrome-192x192.png';
+
+  function refreshMembershipLogos(isPro) {
+    if (typeof document === 'undefined') return;
+    var activePro = Boolean(isPro);
+    var targetSrc = activePro ? PRO_MEMBER_LOGO_URL : UNPRO_MEMBER_LOGO_URL;
+    var logos = document.querySelectorAll('.membership-brand-logo');
+    for (var i = 0; i < logos.length; i++) {
+      var img = logos[i];
+      if (img.getAttribute('src') !== targetSrc) {
+        img.setAttribute('src', targetSrc);
+      }
+      if (activePro) {
+        img.classList.add('is-pro-logo');
+      } else {
+        img.classList.remove('is-pro-logo');
+      }
+    }
+    var faviconHref = targetSrc.replace(/ /g, '%20');
+    var iconLinks = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+    for (var j = 0; j < iconLinks.length; j++) {
+      if (iconLinks[j].getAttribute('href') !== faviconHref) {
+        iconLinks[j].setAttribute('href', faviconHref);
+      }
+    }
+  }
 
   // Pure deterministic FIPS 180-4 SHA-256 (works identically on file:// WebView and Node/Browser)
   function sha256Hex(ascii) {
@@ -394,6 +421,7 @@
     if (!banner) return;
 
     var state = loadProState();
+    refreshMembershipLogos(state.checkout.unlocked);
     var badge = document.getElementById('proHomeBadge');
     var pricePill = document.getElementById('proHomePricePill');
     var titleEl = document.getElementById('proHomeTitle');
@@ -414,7 +442,7 @@
     } else {
       banner.classList.remove('pro-unlocked');
       if (badge) badge.textContent = 'GYM PLAN PRO • LIFETIME';
-      if (pricePill) pricePill.textContent = '₹499 One-Time';
+      if (pricePill) pricePill.textContent = '₹5 One-Time';
       if (state.checkout.paymentStatus === 'PENDING_VERIFICATION') {
         if (titleEl) titleEl.textContent = 'Payment Verification Pending';
         if (descEl) descEl.textContent = 'UTR ' + state.checkout.transactionId + ' submitted. Enter your CodeByTushu Activation Key to unlock Lifetime Pro.';
@@ -538,10 +566,10 @@
       '<div class="pro-section-card">' +
         '<div class="pro-section-header">' +
           '<div>' +
-            '<h4 class="pro-section-title">Step 2: Lifetime Pro Payment (₹499 One-Time)</h4>' +
+            '<h4 class="pro-section-title">Step 2: Lifetime Pro Payment (₹5 One-Time)</h4>' +
             '<p class="pro-section-sub">Single one-time payment — zero recurring subscriptions. Pay via any UPI app or scan the QR code.</p>' +
           '</div>' +
-          '<span class="pro-price-tag">₹499 INR</span>' +
+          '<span class="pro-price-tag">₹5 INR</span>' +
         '</div>' +
         statusBanner +
         '<div class="pro-vip-pass-card" style="margin: 14px 0; padding: 14px; background: rgba(52, 199, 89, 0.08); border: 1px solid rgba(52, 199, 89, 0.28); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;">' +
@@ -583,11 +611,11 @@
             '<span>Payment Request ID:</span>' +
             '<code>' + safeEscape(c.requestId) + '</code>' +
           '</div>' +
-          '<button type="button" class="btn-primary-dark" style="margin-top:12px; width:100%; font-weight:700; padding:12px; border-radius:10px;" onclick="initiateUpiAppPayment()">⚡ Pay ₹499 via Installed UPI App</button>' +
+          '<button type="button" class="btn-primary-dark" style="margin-top:12px; width:100%; font-weight:700; padding:12px; border-radius:10px;" onclick="initiateUpiAppPayment()">⚡ Pay ₹5 via Installed UPI App</button>' +
         '</div>' +
         '<div class="pro-verification-box" style="margin-top:16px;">' +
           '<h5 class="pro-sub-heading" style="font-size:0.95rem; font-weight:700; margin-bottom:4px;">Step 3: Instant Payment Verification</h5>' +
-          '<p class="pro-section-sub" style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:12px;">Pay ₹499 via QR code or button above. Then enter the 12-digit UTR from your payment receipt to activate Pro Lifetime instantly.</p>' +
+          '<p class="pro-section-sub" style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:12px;">Pay ₹5 via QR code or button above. Then enter the 12-digit UTR from your payment receipt to activate Pro Lifetime instantly.</p>' +
           '<div class="form-group">' +
             '<label for="proUtrInput" style="font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.04em;">12-Digit UPI Transaction ID / UTR</label>' +
             '<div class="pro-inline-input-row" style="display:flex; gap:8px; margin-top:4px;">' +
@@ -691,7 +719,7 @@
       ) : (
         '<div class="pro-status-banner verified">' +
           '<strong>Verified Lifetime Access</strong>' +
-          '<span>Your one-time ₹499 Lifetime entitlement is verified and stored securely offline.</span>' +
+          '<span>Your one-time ₹5 Lifetime entitlement is verified and stored securely offline.</span>' +
         '</div>' +
         renderLedgerSummaryHtml(state)
       ));
@@ -707,11 +735,13 @@
     var sub = document.getElementById('proHeaderSub');
 
     if (state.checkout.unlocked) {
+      refreshMembershipLogos(true);
       if (badge) badge.textContent = 'PRO ACTIVE • LIFETIME';
       if (sub) sub.textContent = 'Personalized Nutrition, Hydration & Training';
       body.innerHTML = renderActiveProHubHtml(state);
     } else {
-      if (badge) badge.textContent = 'LIFETIME • ₹499';
+      refreshMembershipLogos(false);
+      if (badge) badge.textContent = 'LIFETIME • ₹5';
       if (sub) sub.textContent = 'One-Time Payment & Cryptographic Verification';
       body.innerHTML = renderCheckoutHtml(state);
 
@@ -821,7 +851,7 @@
       renderProModalContent();
       notifyModalAlert('Your personalized targets and nutrition recommendations have been updated.', 'Profile Saved', 'success');
     } else {
-      notifyModalAlert('Your fitness profile is saved. Complete the ₹499 one-time payment below to unlock your custom plan.', 'Profile Saved', 'success');
+      notifyModalAlert('Your fitness profile is saved. Complete the ₹5 one-time payment below to unlock your custom plan.', 'Profile Saved', 'success');
     }
     return true;
   };
@@ -862,8 +892,8 @@
       );
     } else {
       notifyModalAlert(
-        'Direct UPI app handoff requires the Android app. Scan the QR code above using any UPI app, pay ₹499 to ' + PRO_UPI_ID + ' (' + PRO_PAYEE_NAME + '), then enter your 12-digit UTR below to unlock Pro immediately.',
-        'Scan QR to Pay ₹499',
+        'Direct UPI app handoff requires the Android app. Scan the QR code above using any UPI app, pay ₹5 to ' + PRO_UPI_ID + ' (' + PRO_PAYEE_NAME + '), then enter your 12-digit UTR below to unlock Pro immediately.',
+        'Scan QR to Pay ₹5',
         'info'
       );
     }
@@ -906,7 +936,7 @@
       activeTab = 'coach';
       renderProModalContent();
       notifyModalAlert(
-        'Payment of ₹499 verified successfully (Ref: ' + activeRef + ') to ' + PRO_PAYEE_NAME + '. Welcome to Gym Plan Pro Lifetime!',
+        'Payment of ₹5 verified successfully (Ref: ' + activeRef + ') to ' + PRO_PAYEE_NAME + '. Welcome to Gym Plan Pro Lifetime!',
         'Pro Lifetime Unlocked',
         'success'
       );
@@ -915,7 +945,7 @@
 
     if (status === 'NO_UPI_APP') {
       notifyModalAlert(
-        'No dedicated UPI app detected. Scan the QR code above or pay ₹499 to ' + PRO_UPI_ID + ' (' + PRO_PAYEE_NAME + '), then enter your 12-digit UTR below.',
+        'No dedicated UPI app detected. Scan the QR code above or pay ₹5 to ' + PRO_UPI_ID + ' (' + PRO_PAYEE_NAME + '), then enter your 12-digit UTR below.',
         'Scan QR to Pay',
         'info'
       );
@@ -932,7 +962,7 @@
     }
 
     notifyModalAlert(
-      'Payment was not completed in the UPI app. If your ₹499 was debited, simply enter the 12-digit UTR from your UPI payment receipt below to unlock Pro immediately.',
+      'Payment was not completed in the UPI app. If your ₹5 was debited, simply enter the 12-digit UTR from your UPI payment receipt below to unlock Pro immediately.',
       'Complete Verification',
       'info'
     );
@@ -1124,6 +1154,7 @@
   };
 
   global.renderProHomeBanner = renderProHomeBanner;
+  global.refreshMembershipLogos = refreshMembershipLogos;
 
   // Export testable internals for Node verification tests without polluting browser UI
   if (typeof module !== 'undefined' && module.exports) {

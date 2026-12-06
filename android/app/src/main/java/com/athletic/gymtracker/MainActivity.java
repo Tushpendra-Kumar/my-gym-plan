@@ -75,8 +75,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String OTA_RAW_BASE = "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/";
     private static final String OTA_MANIFEST_URL = OTA_RAW_BASE + "ota-manifest.json";
     private static final String OTA_RELEASES_URL = "https://github.com/Tushpendra-Kumar/my-gym-plan/releases/latest";
-    private static final int BUNDLED_OTA_BUILD_NUMBER = 25;
-    private static final String BUNDLED_OTA_VERSION = "0.07.2";
+    private static final int BUNDLED_OTA_BUILD_NUMBER = 26;
+    private static final String BUNDLED_OTA_VERSION = "0.07.3";
     private static final String OTA_PREFS = "tushu_ota_state";
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -498,7 +498,7 @@ public class MainActivity extends AppCompatActivity {
                     String safeUpiId = (upiId != null && !upiId.trim().isEmpty()) ? upiId.trim() : "Q788722929@ybl";
                     String safePayee = (payeeName != null && !payeeName.trim().isEmpty()) ? payeeName.trim() : "CodeByTushu";
                     String safeNote = (note != null && !note.trim().isEmpty()) ? note.trim() : "Gym Plan Pro Lifetime";
-                    String safeAmount = (amount != null && !amount.trim().isEmpty()) ? amount.trim() : "499.00";
+                    String safeAmount = (amount != null && !amount.trim().isEmpty()) ? amount.trim() : "5.00";
 
                     String upiUriStr = "upi://pay"
                             + "?pa=" + Uri.encode(safeUpiId, "@")
@@ -512,7 +512,7 @@ public class MainActivity extends AppCompatActivity {
                     Intent upiIntent = new Intent(Intent.ACTION_VIEW, uri);
                     if (!getPackageManager().queryIntentActivities(upiIntent, 0).isEmpty()
                             || upiIntent.resolveActivity(getPackageManager()) != null) {
-                        Intent chooser = Intent.createChooser(upiIntent, "Pay ₹499 to CodeByTushu via UPI");
+                        Intent chooser = Intent.createChooser(upiIntent, "Pay ₹5 to CodeByTushu via UPI");
                         upiPaymentLauncher.launch(chooser);
                     } else {
                         JSONObject errPayload = new JSONObject();

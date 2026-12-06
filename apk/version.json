@@ -1,10 +1,16 @@
 {
-    "versionCode":  17,
-    "versionName":  "0.07.2",
+    "versionCode":  18,
+    "versionName":  "0.07.3",
     "apkUrl":  "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/public/apk/GymPlan.apk",
-    "notes":  "In-app OTA self-update system with multi-mirror uncached check, stale-CDN guard \u0026 FileProvider APK installer",
-    "updatedAt":  "2026-12-06T12:09:38Z",
+    "notes":  "Dynamic Pro vs Unpro membership logos \u0026 Pro test pricing ₹5",
+    "updatedAt":  "2026-12-06T12:18:12Z",
     "releases":  [
+                     {
+                         "versionCode":  18,
+                         "versionName":  "0.07.3",
+                         "updatedAt":  "2026-12-06T12:18:12Z",
+                         "points":  "Gold Crown Pro logo unlocked automatically for Pro members"
+                     },
                      {
                          "versionCode":  17,
                          "versionName":  "0.07.2",
