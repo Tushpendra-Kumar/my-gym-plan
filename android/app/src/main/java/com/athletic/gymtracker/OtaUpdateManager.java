@@ -325,7 +325,7 @@ public class OtaUpdateManager {
             }
             reader.close();
 
-            String trimmed = sb.toString().trim();
+            String trimmed = sb.toString().replace("\uFEFF", "").trim();
             if (trimmed.isEmpty() || trimmed.startsWith("<")) return null;
             return new JSONObject(trimmed);
         } catch (Exception e) {

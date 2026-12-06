@@ -76,7 +76,8 @@ if (-not $NoIncrement) {
         $otaManifest.nativeVersionCode = $newCode
         $otaManifest.releasedAt = (Get-Date).ToString("yyyy-MM-dd")
         $otaManifest.notes = "v${newName}: $summaryNote"
-        $otaManifest | ConvertTo-Json -Depth 6 | Set-Content -Path $OtaManifestJson -Encoding UTF8
+        $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+        [System.IO.File]::WriteAllText($OtaManifestJson, ($otaManifest | ConvertTo-Json -Depth 6), $utf8NoBom)
     }
 
     # Sync index.html badges
@@ -125,7 +126,8 @@ Write-Host "Copied signed APK ($apkMb MB) to root, apk/, and public/apk/" -Foreg
 if (Test-Path $OtaManifestJson) {
     $otaManifest = Get-Content $OtaManifestJson -Raw | ConvertFrom-Json
     $otaManifest.fileSize = "$apkMb MB"
-    $otaManifest | ConvertTo-Json -Depth 6 | Set-Content -Path $OtaManifestJson -Encoding UTF8
+    $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+    [System.IO.File]::WriteAllText($OtaManifestJson, ($otaManifest | ConvertTo-Json -Depth 6), $utf8NoBom)
 }
 
 # 6. Prepend New Release into cumulative releases[] (preserve up to 25 previous releases)
@@ -159,8 +161,9 @@ $versionManifest = [ordered]@{
 }
 
 $jsonOut = $versionManifest | ConvertTo-Json -Depth 8
-Set-Content -Path $PublicVersionJson -Value $jsonOut -Encoding UTF8
-Set-Content -Path $ApkVersionJson -Value $jsonOut -Encoding UTF8
+$utf8NoBom = New-Object System.Text.UTF8Encoding $false
+[System.IO.File]::WriteAllText($PublicVersionJson, $jsonOut, $utf8NoBom)
+[System.IO.File]::WriteAllText($ApkVersionJson, $jsonOut, $utf8NoBom)
 Write-Host "Updated cumulative version manifests (total releases stored: $($combinedReleases.Count))" -ForegroundColor Green
 
 # 7. Verify APK Signature (apksigner) & Metadata (aapt2)
