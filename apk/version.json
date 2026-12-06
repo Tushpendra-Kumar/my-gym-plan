@@ -9,7 +9,11 @@
                          "versionCode":  18,
                          "versionName":  "0.07.3",
                          "updatedAt":  "2026-12-06T12:18:12Z",
-                         "points":  "Gold Crown Pro logo unlocked automatically for Pro members"
+                         "points":  [
+                                        "Gold Crown Pro logo unlocked automatically for Pro members",
+                                        "Monochrome Unpro logo for free users & default launcher icon",
+                                        "Updated Pro Lifetime test price from ₹499 to ₹5 across UI & UPI checkout"
+                                    ]
                      },
                      {
                          "versionCode":  17,

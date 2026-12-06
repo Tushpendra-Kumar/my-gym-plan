@@ -8,10 +8,10 @@
     "fileSize":  "6.6 MB",
     "minAndroid":  "Android 8.0+",
     "isOfflineReady":  true,
-    "statusBadge":  "100% Offline Ready ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Zero Cloud ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ Privacy First",
+    "statusBadge":  "100% Offline Ready • Zero Cloud • Privacy First",
     "downloadUrl":  "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/GymPlan.apk",
     "releasedAt":  "2026-12-06",
-    "notes":  "v0.07.3: Dynamic Pro vs Unpro membership logos \u0026 Pro test pricing â‚¹5",
+    "notes":  "v0.07.3: Dynamic Pro vs Unpro membership logos & Pro test pricing ₹5",
     "releaseUrl":  "https://github.com/Tushpendra-Kumar/my-gym-plan/releases/latest",
     "files":  [
                   "index.html",
