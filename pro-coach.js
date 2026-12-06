@@ -445,11 +445,11 @@
       if (badge) badge.textContent = 'GYM PLAN PRO • LIFETIME';
       if (pricePill) pricePill.textContent = '₹5 One-Time';
       if (state.checkout.paymentStatus === 'PENDING_VERIFICATION') {
-        if (titleEl) titleEl.textContent = 'Payment Verification Pending';
-        if (descEl) descEl.textContent = 'UTR ' + state.checkout.transactionId + ' submitted. Enter your CodeByTushu Activation Key to unlock Lifetime Pro.';
+        if (titleEl) titleEl.textContent = 'Cashfree Verification Pending';
+        if (descEl) descEl.textContent = 'Order ' + (state.checkout.cashfreeOrderId || state.checkout.transactionId) + ' awaiting confirmation. Tap Verify Order in Pro Coach.';
       } else {
         if (titleEl) titleEl.textContent = 'Unlock Personalized Pro Coaching';
-        if (descEl) descEl.textContent = 'Custom calories, hydration goals, daily activity targets & goal roadmap. One-time lifetime unlock.';
+        if (descEl) descEl.textContent = 'Custom calories, hydration goals, daily activity targets & goal roadmap. One-time lifetime unlock via Cashfree.';
       }
     }
   }
@@ -552,13 +552,13 @@
       statusBanner = '' +
         '<div class="pro-status-banner pending">' +
           '<strong>Verification in Progress</strong>' +
-          '<span>UTR <code>' + safeEscape(c.transactionId) + '</code> recorded. Tap "Verify &amp; Activate Pro" below to unlock immediately.</span>' +
+          '<span>Order <code>' + safeEscape(c.cashfreeOrderId || c.transactionId) + '</code> recorded. Tap "Verify Order" below once payment is complete.</span>' +
         '</div>';
     } else if (c.paymentStatus === 'FAILED') {
       statusBanner = '' +
         '<div class="pro-status-banner failed">' +
           '<strong>Payment Incomplete</strong>' +
-          '<span>Transaction was not completed in the UPI app. If amount was debited, enter your 12-digit UTR from your payment receipt below to unlock immediately.</span>' +
+          '<span>Cashfree checkout was not completed. Retry below or paste your Cashfree Order ID to verify.</span>' +
         '</div>';
     }
 
@@ -568,7 +568,7 @@
         '<div class="pro-section-header">' +
           '<div>' +
             '<h4 class="pro-section-title">Step 2: Lifetime Pro Payment (₹5 One-Time)</h4>' +
-            '<p class="pro-section-sub">Single one-time payment — zero recurring subscriptions. Pay via any UPI app or scan the QR code.</p>' +
+            '<p class="pro-section-sub">Single one-time payment — zero recurring subscriptions. Secured by Cashfree Payments.</p>' +
           '</div>' +
           '<span class="pro-price-tag">₹5 INR</span>' +
         '</div>' +
@@ -576,7 +576,7 @@
         '<div class="pro-vip-pass-card" style="margin: 14px 0; padding: 14px; background: rgba(0, 122, 255, 0.06); border: 1px solid rgba(0, 122, 255, 0.24); border-radius: 12px;">' +
           '<div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px;">' +
             '<div>' +
-              '<strong style="font-size: 0.90rem; color: var(--text-primary); display: block;">💳 Cashfree Online Checkout (UPI / Cards)</strong>' +
+              '<strong style="font-size: 0.90rem; color: var(--text-primary); display: block;">💳 Cashfree Online Checkout (UPI / Cards / NetBanking)</strong>' +
               '<span style="font-size: 0.74rem; color: var(--text-secondary); display: block; line-height: 1.35; margin-top: 2px;">Pay ₹' + PRO_PRICE_INR + ' securely via Cashfree on our official portal and unlock Pro automatically.</span>' +
             '</div>' +
           '</div>' +
@@ -593,51 +593,6 @@
           '</div>' +
           '<button type="button" class="btn btn-primary" style="background: var(--apple-green); font-size: 0.78rem; padding: 8px 14px; border-radius: 10px; flex-shrink: 0;" onclick="unlockProFreePass(\'VIP Athlete Pass\')">Unlock Free</button>' +
         '</div>' +
-        '<div class="upi-payment-box">' +
-          '<div class="upi-qr-frame" style="background:#ffffff; padding:16px 14px; border-radius:18px; text-align:center; border:1px solid #e2e8f0; margin:0 auto 14px auto; max-width:260px; width:100%; box-sizing:border-box; display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; box-shadow:0 4px 16px rgba(0,0,0,0.04);">' +
-            '<div style="display:inline-flex; align-items:center; justify-content:center; gap:6px; background:#f1f5f9; padding:5px 12px; border-radius:20px; margin-bottom:12px;">' +
-              '<span style="width:7px; height:7px; background:#10b981; border-radius:50%; display:inline-block;"></span>' +
-              '<span style="font-size:0.70rem; font-weight:700; letter-spacing:0.04em; color:#0f172a; text-transform:uppercase;">CodeByTushu Official Checkout</span>' +
-            '</div>' +
-            '<div style="display:flex; justify-content:center; align-items:center; width:100%; margin:0 auto;">' +
-              '<img id="proOfficialQrImg" src="./images/custom-upi-qr.png" alt="CodeByTushu Custom UPI QR" style="width:176px; height:176px; max-width:100%; border-radius:10px; display:block; margin:0 auto; box-shadow:0 2px 8px rgba(0,0,0,0.06);">' +
-              '<canvas id="proUpiQrCanvas" width="176" height="176" style="display:none; border-radius:10px;"></canvas>' +
-            '</div>' +
-            '<div style="margin-top:12px; text-align:center; width:100%;">' +
-              '<div style="font-size:0.90rem; font-weight:800; color:#0f172a;">₹' + PRO_PRICE_INR + ' • Lifetime Pro Access</div>' +
-              '<span style="display:block; font-size:0.70rem; color:#64748b; margin-top:3px; font-weight:500;">Scan with any UPI app to pay directly</span>' +
-            '</div>' +
-          '</div>' +
-          '<div class="upi-meta-row">' +
-            '<span>Merchant / Payee:</span>' +
-            '<strong>' + safeEscape(PRO_PAYEE_NAME) + '</strong>' +
-          '</div>' +
-          '<div class="upi-meta-row">' +
-            '<span>Payee UPI ID:</span>' +
-            '<strong id="proUpiIdText">' + safeEscape(PRO_UPI_ID) + '</strong>' +
-            '<button type="button" class="btn-chip" onclick="copyProUpiId()">Copy UPI ID</button>' +
-          '</div>' +
-          '<div class="upi-meta-row">' +
-            '<span>Amount:</span>' +
-            '<strong>₹' + PRO_PRICE_INR + ' (Lifetime One-Time)</strong>' +
-          '</div>' +
-          '<div class="upi-meta-row">' +
-            '<span>Payment Request ID:</span>' +
-            '<code>' + safeEscape(c.requestId) + '</code>' +
-          '</div>' +
-          '<button type="button" class="btn-primary-dark" style="margin-top:12px; width:100%; font-weight:700; padding:12px; border-radius:10px;" onclick="initiateUpiAppPayment()">⚡ Pay ₹5 via Installed UPI App</button>' +
-        '</div>' +
-        '<div class="pro-verification-box" style="margin-top:16px;">' +
-          '<h5 class="pro-sub-heading" style="font-size:0.95rem; font-weight:700; margin-bottom:4px;">Step 3: Instant Payment Verification</h5>' +
-          '<p class="pro-section-sub" style="font-size:0.76rem; color:var(--text-secondary); margin-bottom:12px;">Pay ₹5 via QR code or button above. Then enter the 12-digit UTR from your payment receipt to activate Pro Lifetime instantly.</p>' +
-          '<div class="form-group">' +
-            '<label for="proUtrInput" style="font-size:0.75rem; font-weight:600; text-transform:uppercase; letter-spacing:0.04em;">12-Digit UPI Transaction ID / UTR</label>' +
-            '<div class="pro-inline-input-row" style="display:flex; gap:8px; margin-top:4px;">' +
-              '<input type="text" id="proUtrInput" maxlength="24" placeholder="Enter 12-digit UTR (e.g. 432109876543)" value="' + safeEscape(c.transactionId) + '" style="flex:1;">' +
-              '<button type="button" class="btn-primary-dark" style="white-space:nowrap; padding:10px 16px;" onclick="submitProUtrVerification()">Verify &amp; Activate Pro</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>' +
         renderLedgerSummaryHtml(state) +
       '</div>';
   }
@@ -652,9 +607,9 @@
       '<div class="pro-ledger-card">' +
         '<div class="pro-ledger-title">Entitlement &amp; Transaction Ledger</div>' +
         '<div class="pro-ledger-row"><span>Request ID</span><code>' + safeEscape(c.requestId) + '</code></div>' +
-        '<div class="pro-ledger-row"><span>Beneficiary UPI</span><span>' + safeEscape(c.upiId) + '</span></div>' +
+        '<div class="pro-ledger-row"><span>Payment Gateway</span><span>Cashfree Payments</span></div>' +
         '<div class="pro-ledger-row"><span>Plan &amp; Amount</span><span>Lifetime One-Time • ₹' + PRO_PRICE_INR + '</span></div>' +
-        '<div class="pro-ledger-row"><span>Transaction / UTR</span><code>' + safeEscape(c.transactionId || 'Not submitted') + '</code></div>' +
+        '<div class="pro-ledger-row"><span>Cashfree Order ID</span><code>' + safeEscape(c.cashfreeOrderId || c.transactionId || 'Not created yet') + '</code></div>' +
         '<div class="pro-ledger-row"><span>Verification Status</span><strong>' + safeEscape(statusLabel) + '</strong></div>' +
         (c.verifiedAt ? '<div class="pro-ledger-row"><span>Verified At</span><span>' + safeEscape(new Date(c.verifiedAt).toLocaleString('en-US')) + '</span></div>' : '') +
       '</div>';
@@ -756,26 +711,8 @@
     } else {
       refreshMembershipLogos(false);
       if (badge) badge.textContent = 'LIFETIME • ₹5';
-      if (sub) sub.textContent = 'One-Time Payment & Cryptographic Verification';
+      if (sub) sub.textContent = 'One-Time Payment via Cashfree Checkout';
       body.innerHTML = renderCheckoutHtml(state);
-
-      // Render offline QR canvas for UPI payment
-      var canvas = document.getElementById('proUpiQrCanvas');
-      if (canvas && global.OfflineQr && typeof global.OfflineQr.renderQrToCanvas === 'function') {
-        try {
-          global.OfflineQr.renderQrToCanvas(canvas, buildUpiUri(state.checkout), 180);
-        } catch (err) {
-          // Canvas fallback message if QR renderer fails
-          var ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.fillStyle = '#FFFFFF';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            ctx.fillStyle = '#1D1D1F';
-            ctx.font = '12px sans-serif';
-            ctx.fillText('UPI ID: ' + PRO_UPI_ID, 16, 98);
-          }
-        }
-      }
     }
   }
 

@@ -85,9 +85,14 @@ module.exports = async function handler(req, res) {
 
     const data = await cfRes.json();
     if (!cfRes.ok || !data.payment_session_id) {
+      let errMsg = data.message || 'Cashfree order creation failed.';
+      if (cfRes.status === 401) {
+        errMsg = `Cashfree authentication failed in ${cfg.mode} mode. Verify CASHFREE_APP_ID, CASHFREE_SECRET_KEY, and CASHFREE_ENV in Vercel Environment Variables.`;
+      }
       return res.status(cfRes.status || 502).json({
         ok: false,
-        error: data.message || 'Cashfree order creation failed.',
+        mode: cfg.mode,
+        error: errMsg,
         details: data
       });
     }

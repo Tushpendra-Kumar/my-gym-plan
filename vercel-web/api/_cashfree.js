@@ -1,11 +1,21 @@
 const CASHFREE_API_VERSION = '2023-08-01';
 const PRO_PRICE_INR = 5;
 
+function detectIsProd(appId, secretKey, rawEnv) {
+  if (rawEnv === 'PRODUCTION' || rawEnv === 'PROD' || rawEnv === 'LIVE') return true;
+  if (rawEnv === 'SANDBOX' || rawEnv === 'TEST') return false;
+
+  // Auto-detect from Cashfree key prefixes when CASHFREE_ENV is not set
+  if (secretKey.startsWith('cfsk_ma_prod_')) return true;
+  if (secretKey.startsWith('cfsk_ma_test_') || appId.toUpperCase().startsWith('TEST')) return false;
+  return Boolean(appId && secretKey);
+}
+
 function getCashfreeConfig() {
   const appId = String(process.env.CASHFREE_APP_ID || '').trim();
   const secretKey = String(process.env.CASHFREE_SECRET_KEY || '').trim();
   const rawEnv = String(process.env.CASHFREE_ENV || '').trim().toUpperCase();
-  const isProd = rawEnv === 'PRODUCTION' || rawEnv === 'PROD' || rawEnv === 'LIVE';
+  const isProd = detectIsProd(appId, secretKey, rawEnv);
 
   return {
     appId,

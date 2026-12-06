@@ -1,10 +1,20 @@
 {
-    "versionCode":  19,
-    "versionName":  "0.07.4",
+    "versionCode":  20,
+    "versionName":  "0.07.5",
     "apkUrl":  "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/public/apk/GymPlan.apk",
-    "notes":  "Cashfree online checkout and deep-link verification in Gym Plan Pro",
-    "updatedAt":  "2026-12-06T14:07:58Z",
+    "notes":  "Removed manual UPI checkout and auto-detected Cashfree Production vs Sandbox mode",
+    "updatedAt":  "2026-12-06T14:19:38Z",
     "releases":  [
+                     {
+                         "versionCode":  20,
+                         "versionName":  "0.07.5",
+                         "updatedAt":  "2026-12-06T14:19:38Z",
+                         "points":  [
+                                        "Removed custom manual UPI QR and UTR payment UI from Pro Coach",
+                                        "Cashfree-only online checkout with Order ID verification",
+                                        "Auto-detect Cashfree Production vs Sandbox keys in Vercel API"
+                                    ]
+                     },
                      {
                          "versionCode":  19,
                          "versionName":  "0.07.4",
@@ -22,7 +32,7 @@
                          "points":  [
                                         "Gold Crown Pro logo unlocked automatically for Pro members",
                                         "Monochrome Unpro logo for free users \u0026 default launcher icon",
-                                        "Updated Pro Lifetime test price from â‚¹499 to â‚¹5 across UI \u0026 UPI checkout"
+                                        "Updated Pro Lifetime test price from Ã¢â€šÂ¹499 to Ã¢â€šÂ¹5 across UI \u0026 UPI checkout"
                                     ]
                      },
                      {
