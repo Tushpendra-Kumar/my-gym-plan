@@ -7,6 +7,7 @@
   <meta name="description" content="Gym Plan by CodeByTushu: 7-12-15 workout planner, personalized Pro macro &amp; hydration coaching, and offline-first fitness tracking.">
   <link rel="icon" type="image/png" href="./assets/favicon.png">
   <link rel="stylesheet" href="./styles.css">
+  <script src="https://sdk.cashfree.com/js/v3/cashfree.js"></script>
 </head>
 <body>
 
@@ -138,7 +139,7 @@
                 <div class="form-hint">Auto-filled when opened from the Gym Plan Android app.</div>
               </div>
 
-              <button type="submit" class="btn btn-primary btn-full">Pay ₹5 with Cashfree</button>
+              <button id="paySubmitBtn" type="submit" class="btn btn-primary btn-full">Pay ₹5 with Cashfree</button>
               <div id="checkoutStatus" class="checkout-status" role="status" aria-live="polite"></div>
             </form>
           </div>
@@ -211,12 +212,14 @@
     (function () {
       var params = new URLSearchParams(window.location.search);
       var reqParam = params.get('requestId');
+      var orderParam = params.get('order_id');
       var reqInput = document.getElementById('requestId');
       if (reqParam && reqInput) {
         reqInput.value = reqParam.trim();
       }
 
       var form = document.getElementById('proCheckoutForm');
+      var submitBtn = document.getElementById('paySubmitBtn');
       var statusEl = document.getElementById('checkoutStatus');
 
       function showStatus(type, message) {
@@ -224,14 +227,51 @@
         statusEl.textContent = message;
       }
 
-      form.addEventListener('submit', function (event) {
+      function setBusy(busy) {
+        if (!submitBtn) return;
+        submitBtn.disabled = busy;
+        submitBtn.textContent = busy ? 'Processing...' : 'Pay ₹5 with Cashfree';
+      }
+
+      if (orderParam) {
+        var proSection = document.getElementById('pro-plan');
+        if (proSection) proSection.scrollIntoView({ behavior: 'smooth' });
+        showStatus('info', 'Verifying payment for order ' + orderParam + '...');
+
+        fetch('/api/verify-order?order_id=' + encodeURIComponent(orderParam))
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok || !res.data.ok) {
+              showStatus('error', (res.data && res.data.error) || 'Could not verify payment status.');
+              return;
+            }
+            if (res.data.paid) {
+              showStatus(
+                'success',
+                'Payment verified (PAID)! Order ID: ' + res.data.order_id +
+                ' • Amount: ₹' + res.data.order_amount + ' ' + res.data.order_currency
+              );
+            } else {
+              showStatus(
+                'info',
+                'Order ' + res.data.order_id + ' status: ' + res.data.order_status + '. Complete payment or retry below.'
+              );
+            }
+          })
+          .catch(function () {
+            showStatus('error', 'Network error while verifying order status.');
+          });
+      }
+
+      form.addEventListener('submit', async function (event) {
         event.preventDefault();
 
         var name = document.getElementById('customerName').value.trim();
         var email = document.getElementById('customerEmail').value.trim();
         var phone = document.getElementById('customerPhone').value.replace(/\D/g, '');
+        var requestId = reqInput ? reqInput.value.trim() : '';
 
-        if (!name) {
+        if (!name || name.length < 2) {
           showStatus('error', 'Please enter your full name.');
           return;
         }
@@ -244,10 +284,48 @@
           return;
         }
 
-        showStatus(
-          'info',
-          'UI ready! Next step: add Vercel API routes (/api/create-order & /api/cashfree-webhook) with your Cashfree App ID and Secret Key in Vercel Environment Variables.'
-        );
+        if (typeof window.Cashfree !== 'function') {
+          showStatus('error', 'Cashfree SDK failed to load. Please refresh the page and try again.');
+          return;
+        }
+
+        setBusy(true);
+        showStatus('info', 'Creating secure Cashfree order...');
+
+        try {
+          var res = await fetch('/api/create-order', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              customerName: name,
+              customerEmail: email,
+              customerPhone: phone,
+              requestId: requestId
+            })
+          });
+          var data = await res.json();
+
+          if (!res.ok || !data.ok || !data.payment_session_id) {
+            showStatus('error', data.error || 'Failed to create Cashfree order.');
+            setBusy(false);
+            return;
+          }
+
+          showStatus('info', 'Opening Cashfree checkout...');
+          var cashfree = window.Cashfree({ mode: data.mode || 'sandbox' });
+          var result = await cashfree.checkout({
+            paymentSessionId: data.payment_session_id,
+            redirectTarget: '_self'
+          });
+
+          if (result && result.error) {
+            showStatus('error', result.error.message || 'Payment checkout was cancelled or failed.');
+            setBusy(false);
+          }
+        } catch (err) {
+          showStatus('error', (err && err.message) || 'Network error starting Cashfree checkout.');
+          setBusy(false);
+        }
       });
     })();
   </script>

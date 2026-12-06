@@ -1,0 +1,37 @@
+const CASHFREE_API_VERSION = '2023-08-01';
+const PRO_PRICE_INR = 5;
+
+function getCashfreeConfig() {
+  const appId = String(process.env.CASHFREE_APP_ID || '').trim();
+  const secretKey = String(process.env.CASHFREE_SECRET_KEY || '').trim();
+  const rawEnv = String(process.env.CASHFREE_ENV || '').trim().toUpperCase();
+  const isProd = rawEnv === 'PRODUCTION' || rawEnv === 'PROD' || rawEnv === 'LIVE';
+
+  return {
+    appId,
+    secretKey,
+    isProd,
+    mode: isProd ? 'production' : 'sandbox',
+    baseUrl: isProd ? 'https://api.cashfree.com/pg' : 'https://sandbox.cashfree.com/pg',
+    apiVersion: CASHFREE_API_VERSION
+  };
+}
+
+function setCors(res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+}
+
+function getRequestOrigin(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+  const host = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
+  return host ? `${proto}://${host}` : '';
+}
+
+module.exports = {
+  PRO_PRICE_INR,
+  getCashfreeConfig,
+  setCors,
+  getRequestOrigin
+};

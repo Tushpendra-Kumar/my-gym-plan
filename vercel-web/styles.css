@@ -371,6 +371,11 @@ a {
   width: 100%;
 }
 
+.btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 .checkout-status {
   margin-top: 14px;
   padding: 12px 14px;
@@ -384,6 +389,13 @@ a {
   background: #eff6ff;
   border: 1px solid #bfdbfe;
   color: #1e40af;
+}
+
+.checkout-status.success {
+  display: block;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
 }
 
 .checkout-status.error {
