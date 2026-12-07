@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const { getCashfreeConfig } = require('./_cashfree');
+const { syncOrderWithCashfree } = require('./_payment-sync');
 
 function readRawBody(req) {
   return new Promise((resolve, reject) => {
@@ -61,12 +62,23 @@ async function handler(req, res) {
 
     console.log('[Cashfree Webhook]', { eventType, orderId, paymentStatus });
 
+    let syncedStatus = null;
+    if (orderId) {
+      try {
+        const synced = await syncOrderWithCashfree(cfg, orderId);
+        syncedStatus = synced.status;
+      } catch (syncErr) {
+        console.warn('[Webhook Sync Warning]', syncErr.message);
+      }
+    }
+
     return res.status(200).json({
       ok: true,
       received: true,
       eventType,
       orderId,
-      paymentStatus
+      paymentStatus,
+      syncedStatus
     });
   } catch (err) {
     console.error('[Cashfree Webhook Error]', err.message);

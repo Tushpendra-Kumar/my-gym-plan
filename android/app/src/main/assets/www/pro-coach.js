@@ -12,6 +12,7 @@
   var PRO_PRICE_INR = 5;
   var PRO_LICENSE_SALT = 'CODEBYTUSHU_PRO_499_VERIFY_2026_TSH';
   var CASHFREE_PORTAL_URL = 'https://my-gym-plan-vercel-web.vercel.app';
+  var PRO_INVOICE_CACHE_KEY = 'tushu_pro_invoice_cache_v1';
   var UNPRO_MEMBER_LOGO_URL = './images/unpro members logo/android-chrome-192x192.png';
   var PRO_MEMBER_LOGO_URL = './images/pro members logo/android-chrome-192x192.png';
   var lastSyncedNativeProLogo = null;
@@ -700,8 +701,63 @@
           '<strong>Verified Lifetime Access</strong>' +
           '<span>Your one-time ₹5 Lifetime entitlement is verified and stored securely offline.</span>' +
         '</div>' +
-        renderLedgerSummaryHtml(state)
+        renderLedgerSummaryHtml(state) +
+        renderInAppInvoiceAndRefundHtml(state)
       ));
+  }
+
+  function loadInvoiceCache() {
+    try {
+      if (typeof localStorage === 'undefined') return {};
+      var raw = localStorage.getItem(PRO_INVOICE_CACHE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveInvoiceCache(data) {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(PRO_INVOICE_CACHE_KEY, JSON.stringify(data || {}));
+    } catch (e) {}
+  }
+
+  function renderInAppInvoiceAndRefundHtml(state) {
+    var c = state.checkout || {};
+    var orderId = c.cashfreeOrderId || '';
+    var cache = loadInvoiceCache();
+    var rr = (cache.refundRequests && cache.refundRequests[0]) || null;
+    var adminMsg = (rr && rr.adminMessage) || '';
+    var rrStatus = (rr && rr.status) || '';
+    var hasOrder = /^GYMPRO_/i.test(orderId) || /^[A-Za-z0-9_-]{8,64}$/.test(orderId);
+
+    var adminBanner = adminMsg ? (
+      '<div class="pro-status-banner pending" style="margin-top:10px;">' +
+        '<strong>Admin Reply (' + safeEscape(rrStatus ? rrStatus.toUpperCase() : 'UPDATE') + ')</strong>' +
+        '<span>' + safeEscape(adminMsg) + '</span>' +
+      '</div>'
+    ) : '';
+
+    var refundSection = hasOrder ? (
+      '<div class="pro-section-card" style="margin-top:12px;">' +
+        '<h4 class="pro-section-title">Invoice &amp; 7-Day Refund Support</h4>' +
+        '<p class="pro-section-sub">Order: <code>' + safeEscape(orderId) + '</code>' + (rrStatus ? (' • Ticket: <strong>' + safeEscape(rrStatus.toUpperCase()) + '</strong>') : '') + '</p>' +
+        adminBanner +
+        (rrStatus === 'refunded' ? '' : (
+          '<div class="form-group" style="margin-top:10px;">' +
+            '<label for="proRefundReasonInput" style="font-size:0.75rem; font-weight:600;">Request 7-Day Refund (Optional Reason)</label>' +
+            '<input type="text" id="proRefundReasonInput" maxlength="300" placeholder="Describe your issue or reason for refund" value="' + safeEscape((rr && rr.reason) || '') + '" style="margin-top:4px;">' +
+            '<div style="display:flex; gap:8px; margin-top:8px;">' +
+              '<button type="button" class="btn-secondary-light" style="flex:1; padding:9px 12px; font-weight:600;" onclick="syncProEntitlementBackground(true)">Sync Invoice Status</button>' +
+              '<button type="button" class="btn-primary-dark" style="flex:1; padding:9px 12px; font-weight:700;" onclick="submitInAppRefundRequest()">Submit Refund Request</button>' +
+            '</div>' +
+          '</div>'
+        )) +
+      '</div>'
+    ) : '';
+
+    return refundSection;
   }
 
   function renderProModalContent() {
@@ -869,7 +925,7 @@
       return Promise.resolve(false);
     }
 
-    return fetch(CASHFREE_PORTAL_URL + '/api/verify-order?order_id=' + encodeURIComponent(orderId))
+    return fetch(CASHFREE_PORTAL_URL + '/api/cashfree-verify?order_id=' + encodeURIComponent(orderId))
       .then(function (res) {
         return res.json().then(function (data) {
           return { ok: res.ok, data: data };
@@ -1214,6 +1270,122 @@
   global.renderProHomeBanner = renderProHomeBanner;
   global.refreshMembershipLogos = refreshMembershipLogos;
 
+  global.syncProEntitlementBackground = function (showFeedback) {
+    var state = loadProState();
+    var c = state.checkout || {};
+    var online = !(global.Android && typeof global.Android.isInternetConnected === 'function' && !global.Android.isInternetConnected());
+    if (!online) return Promise.resolve(false);
+
+    var tasks = [];
+    if (c.cashfreeOrderId) {
+      tasks.push(
+        fetch(CASHFREE_PORTAL_URL + '/api/cashfree-verify?order_id=' + encodeURIComponent(c.cashfreeOrderId))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (d && d.ok && d.refunded) {
+              var st = loadProState();
+              st.checkout.unlocked = false;
+              st.checkout.paymentStatus = 'REFUNDED';
+              saveProState(st);
+              renderProHomeBanner();
+              if (typeof global.updatePersonalDashboardUI === 'function') global.updatePersonalDashboardUI();
+              renderProModalContent();
+            }
+          })
+          .catch(function () {})
+      );
+    }
+
+    if (global.CloudSync && typeof global.CloudSync.getValidIdToken === 'function') {
+      tasks.push(
+        global.CloudSync.getValidIdToken().then(function (token) {
+          if (!token) return;
+          return fetch(CASHFREE_PORTAL_URL + '/api/refund-request', {
+            headers: { 'Authorization': 'Bearer ' + token }
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (!d || !d.ok) return;
+              saveInvoiceCache({ entitlement: d.entitlement, refundRequests: d.refundRequests || [], transactions: d.transactions || [] });
+              if (d.entitlement && d.entitlement.status === 'refunded') {
+                var st = loadProState();
+                st.checkout.unlocked = false;
+                st.checkout.paymentStatus = 'REFUNDED';
+                saveProState(st);
+                renderProHomeBanner();
+                if (typeof global.updatePersonalDashboardUI === 'function') global.updatePersonalDashboardUI();
+                renderProModalContent();
+              } else if (showFeedback) {
+                renderProModalContent();
+              }
+            })
+            .catch(function () {});
+        })
+      );
+    }
+
+    return Promise.all(tasks).then(function () {
+      if (showFeedback) {
+        notifyModalAlert('Invoice and refund status synced from server.', 'Invoice Synced', 'success');
+      }
+      return true;
+    });
+  };
+
+  global.submitInAppRefundRequest = function () {
+    var state = loadProState();
+    var orderId = (state.checkout && state.checkout.cashfreeOrderId) || '';
+    var reasonEl = document.getElementById('proRefundReasonInput');
+    var reason = reasonEl ? reasonEl.value.trim() : '';
+
+    if (!orderId) {
+      notifyModalAlert('No Cashfree Order ID found on this profile.', 'Order Missing', 'error');
+      return Promise.resolve(false);
+    }
+    if (!reason || reason.length < 4) {
+      notifyModalAlert('Please enter a brief reason (at least 4 characters) for your refund request.', 'Reason Required', 'error');
+      return Promise.resolve(false);
+    }
+    if (!global.CloudSync || typeof global.CloudSync.getValidIdToken !== 'function') {
+      notifyModalAlert('Please sign in with Google Cloud Sync first to submit an authenticated refund request.', 'Google Sign-In Required', 'info');
+      return Promise.resolve(false);
+    }
+
+    return global.CloudSync.getValidIdToken().then(function (token) {
+      if (!token) {
+        notifyModalAlert('Please sign in with Google Cloud Sync first to submit a refund request.', 'Google Sign-In Required', 'info');
+        return false;
+      }
+      return fetch(CASHFREE_PORTAL_URL + '/api/refund-request', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + token
+        },
+        body: JSON.stringify({ orderId: orderId, reason: reason })
+      })
+        .then(function (res) {
+          return res.json().then(function (data) { return { ok: res.ok, data: data }; });
+        })
+        .then(function (r) {
+          if (!r.ok || !r.data || !r.data.ok) {
+            notifyModalAlert((r.data && r.data.error) || 'Could not submit refund request.', 'Refund Request Failed', 'error');
+            return false;
+          }
+          var cache = loadInvoiceCache();
+          cache.refundRequests = [r.data.refundRequest];
+          saveInvoiceCache(cache);
+          renderProModalContent();
+          notifyModalAlert('Your refund request has been submitted. Any Admin updates will appear here in real time.', 'Refund Request Sent', 'success');
+          return true;
+        })
+        .catch(function () {
+          notifyModalAlert('Network error while submitting refund request.', 'Network Error', 'error');
+          return false;
+        });
+    });
+  };
+
   // Export testable internals for Node verification tests without polluting browser UI
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = {
@@ -1232,6 +1404,11 @@
       if (typeof global.updatePersonalDashboardUI === 'function') {
         global.updatePersonalDashboardUI();
       }
+      setTimeout(function () {
+        if (typeof global.syncProEntitlementBackground === 'function') {
+          global.syncProEntitlementBackground(false);
+        }
+      }, 1500);
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

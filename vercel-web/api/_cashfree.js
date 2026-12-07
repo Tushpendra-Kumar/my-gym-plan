@@ -30,7 +30,7 @@ function getCashfreeConfig() {
 function setCors(res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 }
 
 function getRequestOrigin(req) {
@@ -39,9 +39,34 @@ function getRequestOrigin(req) {
   return host ? `${proto}://${host}` : '';
 }
 
+async function cfRequest(cfg, endpointPath, options = {}) {
+  const method = options.method || 'GET';
+  const headers = {
+    'x-api-version': cfg.apiVersion,
+    'x-client-id': cfg.appId,
+    'x-client-secret': cfg.secretKey
+  };
+  if (options.body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+  }
+  const res = await fetch(`${cfg.baseUrl}${endpointPath}`, {
+    method,
+    headers,
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined
+  });
+  let data = null;
+  try {
+    data = await res.json();
+  } catch (e) {
+    data = {};
+  }
+  return { ok: res.ok, status: res.status, data };
+}
+
 module.exports = {
   PRO_PRICE_INR,
   getCashfreeConfig,
   setCors,
-  getRequestOrigin
+  getRequestOrigin,
+  cfRequest
 };

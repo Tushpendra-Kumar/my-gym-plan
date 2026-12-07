@@ -13,9 +13,9 @@
     repo: 'Tushpendra-Kumar/my-gym-plan',
     branch: 'main',
     liveSiteBase: 'https://codebytushu.com',
-    bundledVersion: '0.07.7',
-    bundledBuildNumber: 30,
-    bundledNativeCode: 22,
+    bundledVersion: '0.07.8',
+    bundledBuildNumber: 31,
+    bundledNativeCode: 23,
     manifestUrl: 'https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/ota-manifest.json',
     releasesUrl: 'https://github.com/Tushpendra-Kumar/my-gym-plan/releases/latest',
     versionMirrors: [

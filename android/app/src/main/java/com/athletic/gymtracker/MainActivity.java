@@ -77,8 +77,8 @@ public class MainActivity extends AppCompatActivity {
     private static final String OTA_RAW_BASE = "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/";
     private static final String OTA_MANIFEST_URL = OTA_RAW_BASE + "ota-manifest.json";
     private static final String OTA_RELEASES_URL = "https://github.com/Tushpendra-Kumar/my-gym-plan/releases/latest";
-    private static final int BUNDLED_OTA_BUILD_NUMBER = 30;
-    private static final String BUNDLED_OTA_VERSION = "0.07.7";
+    private static final int BUNDLED_OTA_BUILD_NUMBER = 31;
+    private static final String BUNDLED_OTA_VERSION = "0.07.8";
     private static final String OTA_PREFS = "tushu_ota_state";
     private static final String MEMBERSHIP_PREFS = "tushu_membership_state";
     private static final String KEY_PRO_ACTIVE = "is_pro_member";
@@ -226,6 +226,13 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowUniversalAccessFromFileURLs(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // Strip "; wv" token so Cashfree checkout renders installed UPI apps cleanly
+        try {
+            String ua = settings.getUserAgentString();
+            if (ua != null && ua.contains("; wv")) {
+                settings.setUserAgentString(ua.replace("; wv", ""));
+            }
+        } catch (Exception ignored) {}
         webView.clearCache(true);
 
         // Prevent external browser from opening and transparently serve Live OTA web updates
@@ -284,6 +291,27 @@ public class MainActivity extends AppCompatActivity {
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
                 if (url != null && (url.startsWith("file:///android_asset/") || url.startsWith("file:///"))) {
                     return false;
+                }
+                if (url != null && (url.startsWith("upi:") || url.startsWith("tez:") || url.startsWith("phonepe:") || url.startsWith("paytmmp:") || url.startsWith("bhim:"))) {
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                        if (intent.resolveActivity(getPackageManager()) != null) {
+                            startActivity(intent);
+                        }
+                    } catch (Exception ignored) {}
+                    return true;
+                }
+                if (url != null && url.startsWith("intent://")) {
+                    try {
+                        Intent intent = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+                        if (intent != null) {
+                            intent.removeExtra("browser_fallback_url");
+                            if (intent.resolveActivity(getPackageManager()) != null) {
+                                startActivity(intent);
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                    return true;
                 }
                 if (url != null && url.startsWith("mailto:")) {
                     try {

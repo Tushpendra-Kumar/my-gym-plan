@@ -986,6 +986,7 @@
     sendPasswordReset: sendPasswordReset,
     signOut: signOutAthlete,
     getStoredUser: getStoredUser,
+    getValidIdToken: getValidIdToken,
     getGoogleAccounts: getGoogleAccounts,
     addGoogleAccount: addGoogleAccount,
     signInWithGoogleAccount: signInWithGoogleAccount,

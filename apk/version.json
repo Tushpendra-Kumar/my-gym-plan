@@ -1,10 +1,20 @@
 {
-    "versionCode":  22,
-    "versionName":  "0.07.7",
+    "versionCode":  23,
+    "versionName":  "0.07.8",
     "apkUrl":  "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/public/apk/GymPlan.apk",
-    "notes":  "Locked background scroll \u0026 touch/animation when modals or drawer are open",
-    "updatedAt":  "2026-12-07T06:32:42Z",
+    "notes":  "Admin Portal, Firestore Cashfree verification, 7-day Refund API \u0026 WebView UPI support",
+    "updatedAt":  "2026-12-07T10:25:56Z",
     "releases":  [
+                     {
+                         "versionCode":  23,
+                         "versionName":  "0.07.8",
+                         "updatedAt":  "2026-12-07T10:25:56Z",
+                         "points":  [
+                                        "Added /admin Studio Portal with Firebase Google Auth, KPIs, charts \u0026 refund desk",
+                                        "Added atomic Cashfree PG + Firestore verification, webhook \u0026 refund sync",
+                                        "Added Android WebView UPI scheme routing \u0026 in-app Invoice / 7-day refund request"
+                                    ]
+                     },
                      {
                          "versionCode":  22,
                          "versionName":  "0.07.7",
@@ -52,7 +62,7 @@
                          "points":  [
                                         "Gold Crown Pro logo unlocked automatically for Pro members",
                                         "Monochrome Unpro logo for free users \u0026 default launcher icon",
-                                        "Updated Pro Lifetime test price from ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹499 to ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¹5 across UI \u0026 UPI checkout"
+                                        "Updated Pro Lifetime test price from ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¹499 to ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¹5 across UI \u0026 UPI checkout"
                                     ]
                      },
                      {

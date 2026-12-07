@@ -1,0 +1,9 @@
+{
+  "name": "gym-plan-vercel-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gym Plan Payment, Entitlement & Admin Portal (CodeByTushu)",
+  "dependencies": {
+    "firebase-admin": "^12.7.0"
+  }
+}
