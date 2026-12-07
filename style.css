@@ -1235,6 +1235,8 @@ body {
   z-index: 300;
   opacity: 0;
   pointer-events: none;
+  overscroll-behavior: contain;
+  touch-action: none;
   transition: opacity 0.25s ease;
 }
 
@@ -1289,6 +1291,9 @@ body {
   padding: 12px 10px;
   flex: 1;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
 }
 
 .drawer-section-title {
@@ -1342,6 +1347,8 @@ body {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  overscroll-behavior: contain;
+  touch-action: none;
 }
 
 .modal-backdrop.open {
@@ -1358,6 +1365,9 @@ body {
   max-width: 500px;
   max-height: 88vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
 }
 
@@ -1377,6 +1387,7 @@ body {
 
 .modal-body {
   padding: 18px 20px;
+  overscroll-behavior: contain;
 }
 
 .modal-footer {
@@ -6633,4 +6644,27 @@ body {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+/* ===================================================
+   Global Overlay / Modal Background Scroll & Touch Lock
+   Prevents background home/views from scrolling or interacting
+   whenever any modal, dialog, or drawer is open.
+   =================================================== */
+html.overlay-scroll-locked,
+body.overlay-scroll-locked {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
+}
+
+body.overlay-scroll-locked > :not(.modal-backdrop):not(.drawer-backdrop),
+body.overlay-scroll-locked > :not(.modal-backdrop):not(.drawer-backdrop) * {
+  pointer-events: none !important;
+  animation-play-state: paused !important;
+}
+
+body.overlay-scroll-locked .modal-backdrop.open,
+body.overlay-scroll-locked .drawer-backdrop.open {
+  pointer-events: auto;
 }

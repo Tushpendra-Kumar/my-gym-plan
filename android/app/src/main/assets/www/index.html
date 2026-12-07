@@ -120,7 +120,7 @@
         </div>
 
         <div style="text-align: center;">
-          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.6</span></span>
+          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.7</span></span>
         </div>
       </div>
     </div>
@@ -195,7 +195,7 @@
         </div>
 
         <div style="text-align: center; margin-top: 14px;">
-          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.6</span></span>
+          <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.7</span></span>
         </div>
       </div>
     </div>
@@ -321,7 +321,7 @@
       </div>
 
       <div style="text-align: center; margin-top: 14px;">
-        <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.6</span></span>
+        <span class="powered-by-tag" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.7</span></span>
       </div>
 
     </div>
@@ -370,7 +370,7 @@
           <img class="membership-brand-logo membership-logo-md" src="./images/unpro members logo/android-chrome-192x192.png" alt="Gym Plan Logo">
           <div class="header-brand-text">
             <span id="headerGreetingName" class="header-greeting">Hi, Athlete</span>
-            <span id="headerSubgreeting" class="header-subgreeting">Ready to train • <span class="app-version-badge">v0.07.6</span></span>
+            <span id="headerSubgreeting" class="header-subgreeting">Ready to train • <span class="app-version-badge">v0.07.7</span></span>
           </div>
         </div>
       </div>
@@ -597,7 +597,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.6</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.7</span>
       </div>
 
     </div>
@@ -655,7 +655,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.6</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.7</span>
       </div>
 
     </div>
@@ -718,7 +718,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.6</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.7</span>
       </div>
 
     </div>
@@ -798,7 +798,7 @@
 
       <!-- Page Footer -->
       <div class="app-page-footer" onclick="openCodeByTushuModal()" style="cursor: pointer;" title="CodeByTushu Studio">
-        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.6</span>
+        Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.7</span>
       </div>
 
     </div>
@@ -976,7 +976,7 @@
 
       <div class="drawer-footer" onclick="closeSideDrawer(); openCodeByTushuModal();" style="cursor: pointer;" title="CodeByTushu Studio">
         <span>Gym Plan</span>
-        <span>Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.6</span></span>
+        <span>Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.7</span></span>
       </div>
     </nav>
   </div>
@@ -2008,7 +2008,7 @@
       </div>
 
       <div class="modal-footer" style="flex-shrink: 0; display: flex; justify-content: space-between; align-items: center;">
-        <span style="font-size: 0.7rem; color: var(--text-tertiary);">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.6</span></span>
+        <span style="font-size: 0.7rem; color: var(--text-tertiary);">Powered by <strong>CodeByTushu</strong> • <span class="app-version-badge">v0.07.7</span></span>
         <button class="btn btn-outline" onclick="closeModal('proModal')">Close</button>
       </div>
     </div>
@@ -2208,9 +2208,121 @@
 
   <!-- Scripts with Cache Busting for Instant Updates -->
   <script>
+    (function () {
+      var lockedScrollY = 0;
+      var isLocked = false;
+      var touchStartY = 0;
+
+      function hasActiveOverlay() {
+        return Boolean(document.querySelector('.modal-backdrop.open, .drawer-backdrop.open'));
+      }
+
+      function syncOverlayScrollLock() {
+        if (!document.body || !document.documentElement) return;
+        var shouldLock = hasActiveOverlay();
+        if (shouldLock && !isLocked) {
+          lockedScrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+          document.documentElement.classList.add('overlay-scroll-locked');
+          document.body.classList.add('overlay-scroll-locked');
+          isLocked = true;
+        } else if (!shouldLock && isLocked) {
+          document.documentElement.classList.remove('overlay-scroll-locked');
+          document.body.classList.remove('overlay-scroll-locked');
+          isLocked = false;
+          if (Math.abs((window.scrollY || 0) - lockedScrollY) > 1) {
+            window.scrollTo(0, lockedScrollY);
+          }
+        }
+      }
+
+      window.addEventListener('scroll', function () {
+        if (isLocked && Math.abs((window.scrollY || window.pageYOffset || 0) - lockedScrollY) > 1) {
+          window.scrollTo(0, lockedScrollY);
+        }
+      }, { passive: true });
+
+      function findScrollableInOverlay(target) {
+        var el = target && target.nodeType === 1 ? target : (target && target.parentElement);
+        while (el && el !== document.body && el !== document.documentElement) {
+          if (el.classList && (el.classList.contains('modal-backdrop') || el.classList.contains('drawer-backdrop'))) {
+            break;
+          }
+          var st = window.getComputedStyle(el);
+          var ovY = st ? st.overflowY : '';
+          if ((ovY === 'auto' || ovY === 'scroll') && el.scrollHeight > el.clientHeight + 1) {
+            return el;
+          }
+          el = el.parentElement;
+        }
+        return null;
+      }
+
+      function onTouchStart(e) {
+        if (!isLocked || !e.touches || e.touches.length === 0) return;
+        touchStartY = e.touches[0].clientY;
+      }
+
+      function onTouchMove(e) {
+        if (!isLocked) return;
+        if (e.target && e.target.tagName === 'INPUT' && e.target.type === 'range') return;
+        var overlayRoot = e.target && e.target.closest ? e.target.closest('.modal-backdrop.open, .drawer-backdrop.open') : null;
+        if (!overlayRoot) {
+          e.preventDefault();
+          return;
+        }
+        var scroller = findScrollableInOverlay(e.target);
+        if (!scroller) {
+          e.preventDefault();
+          return;
+        }
+        if (e.touches && e.touches.length > 0) {
+          var currentY = e.touches[0].clientY;
+          var dy = currentY - touchStartY;
+          var atTop = scroller.scrollTop <= 0;
+          var atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
+          if ((atTop && dy > 0) || (atBottom && dy < 0)) {
+            e.preventDefault();
+          }
+        }
+      }
+
+      function onWheel(e) {
+        if (!isLocked) return;
+        var scroller = findScrollableInOverlay(e.target);
+        if (!scroller) {
+          e.preventDefault();
+          return;
+        }
+        var atTop = scroller.scrollTop <= 0;
+        var atBottom = scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
+        if ((atTop && e.deltaY < 0) || (atBottom && e.deltaY > 0)) {
+          e.preventDefault();
+        }
+      }
+
+      document.addEventListener('touchstart', onTouchStart, { passive: true });
+      document.addEventListener('touchmove', onTouchMove, { passive: false });
+      document.addEventListener('wheel', onWheel, { passive: false });
+
+      if (typeof MutationObserver !== 'undefined') {
+        var obs = new MutationObserver(function () {
+          syncOverlayScrollLock();
+        });
+        obs.observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['class'],
+          childList: true,
+          subtree: true
+        });
+      }
+
+      window.syncOverlayScrollLock = syncOverlayScrollLock;
+    })();
+
     function openModal(id) {
       const el = document.getElementById(id);
       if (el) el.classList.add('open');
+      if (typeof window.syncOverlayScrollLock === 'function') window.syncOverlayScrollLock();
       if (window.history && window.history.pushState && (!window.Android || !window.Android.isNativeAndroid || !window.Android.isNativeAndroid())) {
         try { window.history.pushState({ modalId: id }, ''); } catch (e) {}
       }
@@ -2221,7 +2333,10 @@
         el.classList.remove('open');
         const body = el.querySelector('.modal-body');
         if (body) body.scrollTop = 0;
+        const box = el.querySelector('.modal-box');
+        if (box) box.scrollTop = 0;
       }
+      if (typeof window.syncOverlayScrollLock === 'function') window.syncOverlayScrollLock();
     }
   </script>
   <script src="./qr-offline.js?v=0.05"></script>
