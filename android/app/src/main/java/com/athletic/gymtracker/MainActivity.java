@@ -5,11 +5,13 @@ import android.annotation.SuppressLint;
 import android.app.ActivityManager;
 import android.app.AlarmManager;
 import android.app.PendingIntent;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.graphics.BitmapFactory;
 import android.net.ConnectivityManager;
 import android.net.NetworkInfo;
 import android.net.Uri;
@@ -75,25 +77,78 @@ public class MainActivity extends AppCompatActivity {
     private static final String OTA_RAW_BASE = "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/";
     private static final String OTA_MANIFEST_URL = OTA_RAW_BASE + "ota-manifest.json";
     private static final String OTA_RELEASES_URL = "https://github.com/Tushpendra-Kumar/my-gym-plan/releases/latest";
-    private static final int BUNDLED_OTA_BUILD_NUMBER = 28;
-    private static final String BUNDLED_OTA_VERSION = "0.07.5";
+    private static final int BUNDLED_OTA_BUILD_NUMBER = 29;
+    private static final String BUNDLED_OTA_VERSION = "0.07.6";
     private static final String OTA_PREFS = "tushu_ota_state";
+    private static final String MEMBERSHIP_PREFS = "tushu_membership_state";
+    private static final String KEY_PRO_ACTIVE = "is_pro_member";
+    private static final String ALIAS_UNPRO = "com.athletic.gymtracker.LauncherUnproAlias";
+    private static final String ALIAS_PRO = "com.athletic.gymtracker.LauncherProAlias";
+
+    private void applyTaskDescriptionIcon(boolean isPro) {
+        try {
+            int iconRes = isPro ? R.mipmap.ic_launcher_pro : R.mipmap.ic_launcher;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                setTaskDescription(new ActivityManager.TaskDescription(
+                        getString(R.string.app_name),
+                        iconRes,
+                        0xFF111111
+                ));
+            } else {
+                setTaskDescription(new ActivityManager.TaskDescription(
+                        getString(R.string.app_name),
+                        BitmapFactory.decodeResource(getResources(), iconRes),
+                        0xFF111111
+                ));
+            }
+        } catch (Exception ignored) {}
+    }
+
+    private void applyLauncherAlias(boolean isPro) {
+        try {
+            PackageManager pm = getApplicationContext().getPackageManager();
+            String pkg = getApplicationContext().getPackageName();
+            ComponentName unproComp = new ComponentName(pkg, ALIAS_UNPRO);
+            ComponentName proComp = new ComponentName(pkg, ALIAS_PRO);
+
+            int proState = pm.getComponentEnabledSetting(proComp);
+            int unproState = pm.getComponentEnabledSetting(unproComp);
+
+            boolean alreadyPro = (proState == PackageManager.COMPONENT_ENABLED_STATE_ENABLED)
+                    && (unproState == PackageManager.COMPONENT_ENABLED_STATE_DISABLED);
+            boolean alreadyUnpro = (proState == PackageManager.COMPONENT_ENABLED_STATE_DISABLED || proState == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT)
+                    && (unproState == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || unproState == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT);
+
+            if ((isPro && alreadyPro) || (!isPro && alreadyUnpro)) {
+                return;
+            }
+
+            // Enable target alias first before disabling previous alias so launcher keeps shortcut intact
+            ComponentName enableComp = isPro ? proComp : unproComp;
+            ComponentName disableComp = isPro ? unproComp : proComp;
+
+            pm.setComponentEnabledSetting(
+                    enableComp,
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                    PackageManager.DONT_KILL_APP
+            );
+            pm.setComponentEnabledSetting(
+                    disableComp,
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
+                    PackageManager.DONT_KILL_APP
+            );
+        } catch (Exception ignored) {}
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        // Enforce pure Black & White Recents/Task Switcher bar (zero purple tint)
-        try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                setTaskDescription(new ActivityManager.TaskDescription(
-                        getString(R.string.app_name),
-                        R.mipmap.ic_launcher,
-                        0xFF111111
-                ));
-            }
-        } catch (Exception ignored) {}
+        // Enforce Recents/Task Switcher bar & dynamic Pro/Unpro icon
+        boolean savedProMember = getSharedPreferences(MEMBERSHIP_PREFS, Context.MODE_PRIVATE)
+                .getBoolean(KEY_PRO_ACTIVE, false);
+        applyTaskDescriptionIcon(savedProMember);
 
         // Create Channel for Android 8+
         ReminderReceiver.createNotificationChannel(this);
@@ -642,6 +697,18 @@ public class MainActivity extends AppCompatActivity {
                 if (!launched) {
                     notifyApkOtaDownloadError("Could not launch Android package installer.");
                 }
+            });
+        }
+
+        @JavascriptInterface
+        public void syncMembershipIcon(boolean isPro) {
+            try {
+                SharedPreferences prefs = mContext.getSharedPreferences(MEMBERSHIP_PREFS, Context.MODE_PRIVATE);
+                prefs.edit().putBoolean(KEY_PRO_ACTIVE, isPro).apply();
+            } catch (Exception ignored) {}
+            runOnUiThread(() -> {
+                applyTaskDescriptionIcon(isPro);
+                applyLauncherAlias(isPro);
             });
         }
 

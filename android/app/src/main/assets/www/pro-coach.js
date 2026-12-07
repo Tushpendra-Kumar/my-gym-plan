@@ -1,6 +1,6 @@
 // ============================================================
-// GYM PLAN PRO (LIFETIME ₹5) - PERSONALIZATION & UPI ENGINE
-// Powered by CodeByTushu • Version 0.07.3 • 100% Offline Ready
+// GYM PLAN PRO (LIFETIME ₹5) - PERSONALIZATION & CASHFREE ENGINE
+// Powered by CodeByTushu • Version 0.07.6 • 100% Offline Ready
 // ============================================================
 
 (function (global) {
@@ -14,29 +14,39 @@
   var CASHFREE_PORTAL_URL = 'https://my-gym-plan-vercel-web.vercel.app';
   var UNPRO_MEMBER_LOGO_URL = './images/unpro members logo/android-chrome-192x192.png';
   var PRO_MEMBER_LOGO_URL = './images/pro members logo/android-chrome-192x192.png';
+  var lastSyncedNativeProLogo = null;
 
   function refreshMembershipLogos(isPro) {
-    if (typeof document === 'undefined') return;
     var activePro = Boolean(isPro);
-    var targetSrc = activePro ? PRO_MEMBER_LOGO_URL : UNPRO_MEMBER_LOGO_URL;
-    var logos = document.querySelectorAll('.membership-brand-logo');
-    for (var i = 0; i < logos.length; i++) {
-      var img = logos[i];
-      if (img.getAttribute('src') !== targetSrc) {
-        img.setAttribute('src', targetSrc);
+    if (typeof document !== 'undefined') {
+      var targetSrc = activePro ? PRO_MEMBER_LOGO_URL : UNPRO_MEMBER_LOGO_URL;
+      var logos = document.querySelectorAll('.membership-brand-logo');
+      for (var i = 0; i < logos.length; i++) {
+        var img = logos[i];
+        if (img.getAttribute('src') !== targetSrc) {
+          img.setAttribute('src', targetSrc);
+        }
+        if (activePro) {
+          img.classList.add('is-pro-logo');
+        } else {
+          img.classList.remove('is-pro-logo');
+        }
       }
-      if (activePro) {
-        img.classList.add('is-pro-logo');
-      } else {
-        img.classList.remove('is-pro-logo');
+      var faviconHref = targetSrc.replace(/ /g, '%20');
+      var iconLinks = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
+      for (var j = 0; j < iconLinks.length; j++) {
+        if (iconLinks[j].getAttribute('href') !== faviconHref) {
+          iconLinks[j].setAttribute('href', faviconHref);
+        }
       }
     }
-    var faviconHref = targetSrc.replace(/ /g, '%20');
-    var iconLinks = document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"]');
-    for (var j = 0; j < iconLinks.length; j++) {
-      if (iconLinks[j].getAttribute('href') !== faviconHref) {
-        iconLinks[j].setAttribute('href', faviconHref);
-      }
+    if (lastSyncedNativeProLogo !== activePro) {
+      lastSyncedNativeProLogo = activePro;
+      try {
+        if (global.Android && typeof global.Android.syncMembershipIcon === 'function') {
+          global.Android.syncMembershipIcon(activePro);
+        }
+      } catch (e) {}
     }
   }
 

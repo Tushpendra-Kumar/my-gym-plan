@@ -45,15 +45,11 @@
         android:theme="@style/Theme.AthleticGymTracker">
         
         <activity
-            android:name=".MainActivity"
+            android:name="com.athletic.gymtracker.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:screenOrientation="portrait">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -67,6 +63,36 @@
                 <data android:scheme="gymplan" android:host="pro-paid" />
             </intent-filter>
         </activity>
+
+        <!-- Default Home Screen Launcher Alias (Unpro Monochrome Mascot) -->
+        <activity-alias
+            android:name="com.athletic.gymtracker.LauncherUnproAlias"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:label="@string/app_name"
+            android:targetActivity="com.athletic.gymtracker.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Pro Subscriber Home Screen Launcher Alias (Gold Crown Mascot) -->
+        <activity-alias
+            android:name="com.athletic.gymtracker.LauncherProAlias"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_pro"
+            android:roundIcon="@mipmap/ic_launcher_pro_round"
+            android:label="@string/app_name"
+            android:targetActivity="com.athletic.gymtracker.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <receiver
             android:name=".ReminderReceiver"

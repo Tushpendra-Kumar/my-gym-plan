@@ -1,10 +1,20 @@
 {
-    "versionCode":  20,
-    "versionName":  "0.07.5",
+    "versionCode":  21,
+    "versionName":  "0.07.6",
     "apkUrl":  "https://raw.githubusercontent.com/Tushpendra-Kumar/my-gym-plan/main/public/apk/GymPlan.apk",
-    "notes":  "Removed manual UPI checkout and auto-detected Cashfree Production vs Sandbox mode",
-    "updatedAt":  "2026-12-06T14:19:38Z",
+    "notes":  "Home screen, Recents \u0026 internal Pro/Unpro dynamic logo switching",
+    "updatedAt":  "2026-12-07T05:48:51Z",
     "releases":  [
+                     {
+                         "versionCode":  21,
+                         "versionName":  "0.07.6",
+                         "updatedAt":  "2026-12-07T05:48:51Z",
+                         "points":  [
+                                        "Replaced old adaptive dumbbell icon with Unpro mascot on Home screen \u0026 Recents",
+                                        "Added dynamic Pro Crown launcher alias switching automatically on subscription",
+                                        "Synced internal app logos, favicon, and Pro Dashboard row icon with membership status"
+                                    ]
+                     },
                      {
                          "versionCode":  20,
                          "versionName":  "0.07.5",
@@ -32,7 +42,7 @@
                          "points":  [
                                         "Gold Crown Pro logo unlocked automatically for Pro members",
                                         "Monochrome Unpro logo for free users \u0026 default launcher icon",
-                                        "Updated Pro Lifetime test price from Ã¢â€šÂ¹499 to Ã¢â€šÂ¹5 across UI \u0026 UPI checkout"
+                                        "Updated Pro Lifetime test price from ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹499 to ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¹5 across UI \u0026 UPI checkout"
                                     ]
                      },
                      {
