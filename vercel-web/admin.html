@@ -11,13 +11,13 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-analytics-compat.js"></script>
   <style>
     :root {
-      --bg: #f3f4f8;
+      --bg: #f4f6fb;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
       --text: #0f172a;
       --text-muted: #64748b;
-      --border: rgba(15, 23, 42, 0.09);
-      --accent: #111827;
+      --border: rgba(15, 23, 42, 0.08);
+      --accent: #0f172a;
       --accent-text: #ffffff;
       --green: #10b981;
       --green-bg: rgba(16, 185, 129, 0.12);
@@ -27,30 +27,31 @@
       --red-bg: rgba(239, 68, 68, 0.12);
       --blue: #3b82f6;
       --blue-bg: rgba(59, 130, 246, 0.12);
-      --shadow: 0 8px 28px rgba(15, 23, 42, 0.06);
-      --radius: 16px;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.04);
+      --radius: 18px;
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     }
 
     html[data-theme="dark"] {
-      --bg: #0b0d12;
-      --surface: #131722;
-      --surface-alt: #1a2030;
+      --bg: #090b10;
+      --surface: #121621;
+      --surface-alt: #181e2c;
       --text: #f8fafc;
       --text-muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.1);
+      --border: rgba(255, 255, 255, 0.09);
       --accent: #f8fafc;
-      --accent-text: #0b0d12;
-      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      --accent-text: #090b10;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: var(--font);
-      background: var(--bg);
+      background: radial-gradient(circle at top right, rgba(16, 185, 129, 0.05), transparent 36%), var(--bg);
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+      font-variant-numeric: tabular-nums;
       transition: background 0.2s ease, color 0.2s ease;
     }
 
@@ -58,24 +59,36 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: var(--surface);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-bottom: 1px solid var(--border);
-      padding: 12px 20px;
+      padding: 13px 24px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       flex-wrap: wrap;
     }
+    html[data-theme="dark"] .topbar {
+      background: rgba(18, 22, 33, 0.86);
+    }
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       font-weight: 800;
-      font-size: 1rem;
+      font-size: 1.05rem;
       letter-spacing: -0.02em;
     }
-    .brand img { width: 32px; height: 32px; border-radius: 9px; object-fit: cover; }
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.22);
+    }
     .topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .btn {
@@ -143,20 +156,34 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 14px;
       margin-bottom: 18px;
     }
     .kpi-card {
+      position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
+      padding: 18px 20px;
       box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
     }
-    .kpi-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
-    .kpi-value { font-size: 1.65rem; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; }
-    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .kpi-card:hover { transform: translateY(-2px); }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--kpi-accent, var(--accent));
+      opacity: 0.85;
+    }
+    .kpi-label { font-size: 0.71rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; margin-top: 6px; letter-spacing: -0.025em; }
+    .kpi-sub { font-size: 0.77rem; color: var(--text-muted); margin-top: 3px; }
 
     .charts-grid {
       display: grid;
@@ -195,13 +222,21 @@
     .tab.active { background: var(--accent); color: var(--accent-text); border-color: transparent; }
 
     .search-input {
-      padding: 9px 13px;
+      padding: 9px 14px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--surface);
+      background: var(--surface-alt);
       color: var(--text);
-      font-size: 0.85rem;
-      min-width: 240px;
+      font-size: 0.84rem;
+      min-width: 285px;
+      flex: 0 1 320px;
+    }
+    .search-input:focus {
+      outline: 2px solid rgba(59, 130, 246, 0.35);
+      border-color: var(--blue);
+    }
+    @media (max-width: 640px) {
+      .search-input { width: 100%; min-width: 0; flex: 1 1 100%; }
     }
 
     .table-wrap { overflow-x: auto; }
@@ -361,11 +396,11 @@
     <!-- 3. Admin Dashboard (Strictly ADMIN_EMAIL) -->
     <section id="adminDashboardView" class="hidden">
       <div class="kpi-grid" id="kpiGrid">
-        <div class="kpi-card"><div class="kpi-label">Net Revenue</div><div class="kpi-value" id="kpiNetRev">₹0</div><div class="kpi-sub" id="kpiGrossSub">Gross ₹0</div></div>
-        <div class="kpi-card"><div class="kpi-label">Success</div><div class="kpi-value" id="kpiSuccess" style="color:var(--green);">0</div><div class="kpi-sub">Paid orders</div></div>
-        <div class="kpi-card"><div class="kpi-label">Pending</div><div class="kpi-value" id="kpiPending" style="color:var(--amber);">0</div><div class="kpi-sub">Awaiting payment</div></div>
-        <div class="kpi-card"><div class="kpi-label">Failed / Expired</div><div class="kpi-value" id="kpiFailed" style="color:var(--red);">0</div><div class="kpi-sub">Dropped or expired</div></div>
-        <div class="kpi-card"><div class="kpi-label">Refunded</div><div class="kpi-value" id="kpiRefunded" style="color:var(--blue);">0</div><div class="kpi-sub" id="kpiRrOpenSub">0 open requests</div></div>
+        <div class="kpi-card" style="--kpi-accent: var(--accent);"><div class="kpi-label">Net Revenue</div><div class="kpi-value" id="kpiNetRev">₹0</div><div class="kpi-sub" id="kpiGrossSub">Gross ₹0</div></div>
+        <div class="kpi-card" style="--kpi-accent: var(--green);"><div class="kpi-label">Success</div><div class="kpi-value" id="kpiSuccess" style="color:var(--green);">0</div><div class="kpi-sub">Paid orders</div></div>
+        <div class="kpi-card" style="--kpi-accent: var(--amber);"><div class="kpi-label">Pending</div><div class="kpi-value" id="kpiPending" style="color:var(--amber);">0</div><div class="kpi-sub">Awaiting payment</div></div>
+        <div class="kpi-card" style="--kpi-accent: var(--red);"><div class="kpi-label">Failed / Expired</div><div class="kpi-value" id="kpiFailed" style="color:var(--red);">0</div><div class="kpi-sub">Dropped or expired</div></div>
+        <div class="kpi-card" style="--kpi-accent: var(--blue);"><div class="kpi-label">Refunded</div><div class="kpi-value" id="kpiRefunded" style="color:var(--blue);">0</div><div class="kpi-sub" id="kpiRrOpenSub">0 open requests</div></div>
       </div>
 
       <div class="charts-grid">
